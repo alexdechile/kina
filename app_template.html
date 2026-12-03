@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kina — Kino (Chile): historial oficial, estadísticas y combinaciones</title>
+<style>
+  *{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f5f7fa;color:#111}
+  header{background:#0b3d91;color:#fff;padding:12px 14px}
+  header h1{margin:0;font-size:16px}header p{margin:2px 0 0;font-size:11px;opacity:.85}
+  .disclaimer{background:#fff3cd;border-left:4px solid #b58900;padding:10px 14px;font-size:12px;margin:8px 0;line-height:1.4}
+  .disclaimer b{color:#856404}
+  .tabs{display:flex;border-bottom:1px solid #ccc;overflow:auto;background:#fff}
+  .tab{padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-size:13px}
+  .tab.active{color:#0b3d91;border-bottom-color:#0b3d91;font-weight:600}
+  main{padding:10px 14px;max-width:760px;margin:0 auto}
+  h2{font-size:14px;margin:16px 0 6px;border-bottom:1px solid #ddd;padding-bottom:4px;color:#0b3d91}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+  th,td{border:1px solid #ddd;padding:5px 6px;text-align:left}
+  th{background:#eef3fb;color:#0b3d91}
+  .ball{display:inline-block;background:#0b3d91;color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;margin:1px;font-size:11px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px;margin:6px 0}
+  .cell{background:#fff;border:1px solid #c9d2ec;border-radius:6px;text-align:center;font-size:11px;padding:5px 1px;user-select:none}
+  .cell.hot{color:#c00;font-weight:700} .cell.cold{color:#999}
+  .card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0}
+  .btn{background:#0b3d91;color:#fff;border:none;border-radius:6px;padding:8px 12px;font-size:13px;cursor:pointer;margin:4px 0}
+  .btn.secondary{background:#6c757d}
+  .btn.outline{background:#fff;border:1px solid #0b3d91;color:#0b3d91}
+  .combo{background:#eef3fb;border-radius:6px;padding:8px;margin:6px 0;font-size:13px}
+  .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;background:#dbeafe;color:#1e40af;margin:2px}
+  input[type=text]{width:100%;padding:8px;font-size:14px;border:1px solid #ccc;border-radius:6px}
+  small.muted,p.muted{color:#666;font-size:11px}
+  .ok{color:#166534}.bad{color:#991b1b}
+  .why{font-size:11px;color:#555;margin-top:4px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:420px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Kina — Kino (Chile)</h1><p>Historial oficial, estadísticas y combinaciones posibles · No predice ni garantiza premios</p></header>
+
+<div class="disclaimer"><b>Lee esto primero.</b> Kino pertenece a <b>Lotería de Concepción</b> (<a href="https://www.loteria.cl/juegos/kino/" style="color:#0b3d91">loteria.cl</a>). Mecánica actual: se extraen <b>14 números de 25</b> (1-25); el jugador marca 14 números. Premios por 14, 13, 12, 11 y 10 aciertos, según el reglamento oficial. Cada sorteo es <b>independiente</b>: los números no "están calientes" ni "deben salir"; la probabilidad es la misma siempre. Esta app solo organiza el historial y genera combinaciones: <b>no predice, no aumenta tus probabilidades y no es un sistema de apuestas</b>. Datos: planilla oficial de Lotería de Concepción (2.515 sorteos, 08-01-2006 → 02-12-2026). Juega con responsabilidad.</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="show('historial')">Historial</div>
+  <div class="tab" onclick="show('stats')">Estadísticas</div>
+  <div class="tab" onclick="show('combinar')">Combinaciones</div>
+  <div class="tab" onclick="show('comprobar')">Comprobar tu jugada</div>
+</div>
+
+<main>
+<section id="historial">
+  <h2>Resultados históricos (formato 14 números)</h2>
+  <p class="muted">Fuente: planilla oficial <a href="https://estkino.loteria.cl/estadistica" style="color:#0b3d91">estkino.loteria.cl</a> (Lotería de Concepción). Verifica siempre en <a href="https://www.loteria.cl/juegos/kino/" style="color:#0b3d91">loteria.cl</a>.</p>
+  <div style="display:flex;gap:8px;margin:8px 0">
+    <input type="text" id="inpBuscar" placeholder="Buscar sorteo Nº (ej: 3313)" oninput="renderHistorial()">
+  </div>
+  <table id="tHistorial"><thead><tr><th>Sorteo</th><th>Fecha</th><th>Números</th></tr></thead><tbody></tbody></table>
+  <button class="btn outline" id="btnMore" onclick="moreRows()">Mostrar 100 más</button>
+</section>
+
+<section id="stats" style="display:none">
+  <h2>Estadísticas del historial</h2>
+  <div class="card">
+    <div class="row2">
+      <div><b>Sorteos:</b> <span id="nDraws">-</span></div>
+      <div><b>Período:</b> <span id="rangoFechas">-</span></div>
+      <div><b>Números por sorteo:</b> 14 (1-25)</div>
+      <div><b>Prob. de 14 aciertos:</b> 1 / 4.457.400</div>
+    </div>
+  </div>
+  <div class="card">
+    <p style="margin:0 0 4px"><b>Frecuencia por número</b> <small class="muted">(todo el historial)</small></p>
+    <div id="freqChart" class="grid"></div>
+    <p class="muted" id="chiInfo"></p>
+  </div>
+  <div class="card" id="statsGrid"></div>
+  <div class="card">
+    <p style="margin:0 0 4px"><b>Atraso</b> <small class="muted">(sorteos desde su última aparición; informativo, no predicción)</small></p>
+    <div id="atraso" class="grid" style="font-size:11px"></div>
+  </div>
+</section>
+
+<section id="combinar" style="display:none">
+  <h2>Combinaciones posibles (14 de 25)</h2>
+  <p class="muted">Todas las combinaciones de 14 números tienen exactamente la misma probabilidad: 1 entre 4.457.400. Los criterios de abajo solo cambian el "estilo" de la jugada, no la probabilidad.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:6px">
+    <button class="btn" onclick="gen('aleatoria')">Aleatoria pura</button>
+    <button class="btn secondary" onclick="gen('balanceada')">Balanceada</button>
+    <button class="btn secondary" onclick="gen('frecuente')">Más frecuentes</button>
+    <button class="btn secondary" onclick="gen('tardia')">Más atrasados</button>
+  </div>
+  <div id="combos"></div>
+</section>
+
+<section id="comprobar" style="display:none">
+  <h2>Comprueba tu jugada</h2>
+  <p class="muted">Ingresa tus 14 números (1-25). Se comparan contra el último sorteo y contra todo el historial.</p>
+  <input type="text" id="inpJugada" placeholder="Ej: 2 3 4 7 10 11 12 14 16 19 20 21 22 25">
+  <button class="btn" onclick="comprobar()">Comprobar</button>
+  <div id="resComprobar"></div>
+</section>
+</main>
+
+<footer style="padding:14px;font-size:11px;color:#555;border-top:1px solid #ccc;line-height:1.5;max-width:760px;margin:0 auto">
+  <b>Juego responsable.</b> El azar no tiene memoria. Kino es un juego de azar con costo real; esta app es solo educativa, no vende boletos ni gestiona apuestas. Si el juego te causa problemas, pide ayuda (Chile: 800 200 818). Fuente oficial: <a href="https://www.loteria.cl/juegos/kino/" style="color:#0b3d91">loteria.cl</a>.
+</footer>
+
+<script>
+const RAW = __DATA__;
+const DRAWS = RAW.map(d => ({sorteo:d[0], fecha:d[1], numbers:d[2]})); // newest first
+let HROWS = 100;
+
+function show(id){
+  document.querySelectorAll('section').forEach(s=>s.style.display='none');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).style.display='block';
+  const idx={historial:0, stats:1, combinar:2, comprobar:3}[id];
+  const tabs=document.querySelectorAll('.tab');
+  if(idx!=null && tabs[idx]) tabs[idx].classList.add('active');
+  if(id==='stats') renderStats();
+}
+
+function fmtDate(iso){return iso.split('-').reverse().join('/');}
+
+function renderHistorial(){
+  const q=(document.getElementById('inpBuscar').value||'').trim();
+  let list=DRAWS;
+  if(q) list=DRAWS.filter(d=>String(d.sorteo).includes(q));
+  const t=document.getElementById('tHistorial').querySelector('tbody');
+  t.innerHTML='';
+  list.slice(0,HROWS).forEach(d=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${d.sorteo}</td><td>${fmtDate(d.fecha)}</td><td>${d.numbers.map(n=>`<span class="ball">${n}</span>`).join('')}</td>`;
+    t.appendChild(tr);
+  });
+  document.getElementById('btnMore').style.display = list.length>HROWS ? 'block':'none';
+}
+function moreRows(){ HROWS+=100; renderHistorial(); }
+
+function freqMap(){
+  const f={}; for(let i=1;i<=25;i++) f[i]=0;
+  DRAWS.forEach(d=>d.numbers.forEach(n=>f[n]++));
+  return f;
+}
+function chi2(f){
+  const N=DRAWS.length, exp=N*14/25;
+  let x=0; for(let i=1;i<=25;i++){const dl=f[i]-exp; x+=dl*dl/exp;}
+  return {x, exp, df:24, p:chi2sf(x,24)};
+}
+// aproximación Wilson–Hilferty para p-valor de chi² (suficiente para orientar)
+function chi2sf(x,df){
+  const z=Math.pow(x/df,1/3) - (1 - 2/(9*df));
+  const s=Math.sqrt(2/(9*df));
+  const zz=z/s;
+  return 1-0.5*(1+erf(zz/Math.SQRT2));
+}
+function erf(x){ // Abramowitz–Stegun 7.1.26
+  const s=x<0?-1:1; x=Math.abs(x);
+  const t=1/(1+0.3275911*x);
+  const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return s*y;
+}
+
+function renderStats(){
+  const f=freqMap();
+  const N=DRAWS.length;
+  document.getElementById('nDraws').textContent=N;
+  document.getElementById('rangoFechas').textContent=fmtDate(DRAWS[DRAWS.length-1].fecha)+' → '+fmtDate(DRAWS[0].fecha);
+  const maxF=Math.max(...Object.values(f)), minF=Math.min(...Object.values(f));
+  const chart=document.getElementById('freqChart'); chart.innerHTML='';
+  for(let i=1;i<=25;i++){
+    const c=document.createElement('div');
+    c.className='cell'+(f[i]===maxF?' hot':f[i]===minF?' cold':'');
+    c.title=`Número ${i}: ${f[i]} veces`;
+    c.innerHTML=`<div style="font-size:9px">${i}</div><div style="font-size:10px;font-weight:600">${f[i]}</div>`;
+    // barra relativa
+    const h=Math.round(34*(f[i]-minF+1)/(maxF-minF+1));
+    c.style.boxShadow=`inset 0 -${h}px 0 #dbeafe`;
+    chart.appendChild(c);
+  }
+  const ch=chi2(f);
+  document.getElementById('chiInfo').textContent=`Esperado por número ≈ ${ch.exp.toFixed(0)}. χ² = ${ch.x.toFixed(1)} (gl=24), p ≈ ${ch.p.toFixed(3)}. ${ch.p>0.05?'Compatible con azar uniforme (no hay sesgo detectable).':'Posible desviación; revisar tamaño de muestra.'}`;
+  // top/cold
+  const ent=Object.entries(f).sort((a,b)=>b[1]-a[1]);
+  const top=ent.slice(0,5), cold=ent.slice(-3).reverse();
+  const sums=DRAWS.map(d=>d.numbers.reduce((a,b)=>a+b,0));
+  const sumMean=sums.reduce((a,b)=>a+b,0)/N;
+  const pares=DRAWS.map(d=>d.numbers.filter(n=>n%2===0).length);
+  const pairsMean=pares.reduce((a,b)=>a+b,0)/N;
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="row2">
+      <div><b>Más frecuentes:</b> ${top.map(([n,c])=>`${n} (${c})`).join(', ')}</div>
+      <div><b>Menos frecuentes:</b> ${cold.map(([n,c])=>`${n} (${c})`).join(', ')}</div>
+      <div><b>Suma media:</b> ${sumMean.toFixed(1)} <small class="muted">(mín ${Math.min(...sums)}, máx ${Math.max(...sums)})</small></div>
+      <div><b>Pares por sorteo:</b> ${pairsMean.toFixed(1)} de 14</div>
+    </div>`;
+  // atraso
+  const lastSeen={}; for(let i=1;i<=25;i++) lastSeen[i]=-1;
+  DRAWS.forEach((d,idx)=>d.numbers.forEach(n=>{if(lastSeen[n]===-1) lastSeen[n]=idx;}));
+  const atr=Object.entries(lastSeen).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('atraso').innerHTML=atr.map(([n,idx])=>`<div class="cell" title="Nº ${n}: ${idx} sorteos sin salir">${n}<div style="font-size:9px;color:#888">${idx}</div></div>`).join('');
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;}
+function range(n){return Array.from({length:n},(_,i)=>i+1);}
+function weightedPick(weights, k){
+  const chosen=new Set(); const entries=Object.entries(weights);
+  const total=entries.reduce((s,[,w])=>s+w,0);
+  while(chosen.size<k){
+    let r=Math.random()*total, acc=0;
+    for(const [n,w] of entries){acc+=w; if(acc>=r){chosen.add(parseInt(n));break;}}
+  }
+  return [...chosen].sort((a,b)=>a-b);
+}
+function gen(kind){
+  const f=freqMap();
+  const pool=range(25);
+  let nums;
+  if(kind==='aleatoria') nums=shuffle(pool.slice()).slice(0,14).sort((a,b)=>a-b);
+  else if(kind==='balanceada'){
+    const sums=DRAWS.map(d=>d.numbers.reduce((a,b)=>a+b,0));
+    const mean=sums.reduce((a,b)=>a+b,0)/sums.length;
+    const sd=Math.sqrt(sums.reduce((s,v)=>s+(v-mean)**2,0)/sums.length);
+    let tries=0;
+    do{
+      nums=shuffle(pool.slice()).slice(0,14).sort((a,b)=>a-b);
+      const sum=nums.reduce((a,b)=>a+b,0);
+      const par=nums.filter(n=>n%2===0).length;
+      tries++;
+      if(Math.abs(sum-mean)<=sd && par>=6 && par<=8) break;
+    }while(tries<500);
+  }
+  else if(kind==='frecuente'){
+    const w={}; pool.forEach(n=>w[n]=Math.pow(Math.max(1,f[n]),1.5));
+    nums=weightedPick(w,14);
+  }
+  else { // tardia
+    const lastSeen={}; for(let i=1;i<=25;i++) lastSeen[i]=-1;
+    DRAWS.forEach((d,idx)=>d.numbers.forEach(n=>{if(lastSeen[n]===-1) lastSeen[n]=idx;}));
+    const w={}; pool.forEach(n=>w[n]=1+lastSeen[n]);
+    nums=weightedPick(w,14);
+  }
+  const notes={
+    aleatoria:'Cada combinación de 14 números tiene la misma probabilidad (1 / 4.457.400).',
+    balanceada:'Suma y paridad "típicas" del historial. Esto NO mejora la probabilidad: solo hace la jugada menos atípica en apariencia.',
+    frecuente:'Usa los números que más salieron. La ruleta no recuerda: esto NO aumenta la probabilidad.',
+    tardia:'Usa los números con más sorteos sin salir. La "deuda" no existe en el azar: esto NO aumenta la probabilidad.'
+  };
+  const card=document.createElement('div');
+  card.className='combo';
+  card.innerHTML=`<div>${nums.map(n=>`<span class="ball">${n}</span>`).join('')}</div><div class="why"><b>${kind}</b> · ${notes[kind]}</div>`;
+  document.getElementById('combos').prepend(card);
+}
+
+function comprobar(){
+  const raw=document.getElementById('inpJugada').value.split(/[\s,;]+/).map(Number).filter(n=>!isNaN(n)&&n);
+  const valid=[...new Set(raw.filter(n=>n>=1&&n<=25))];
+  const out=raw.filter(n=>n<1||n>25);
+  const res=document.getElementById('resComprobar');
+  if(valid.length===0){res.innerHTML='<span class="bad">Ingresa números del 1 al 25.</span>';return;}
+  const last=DRAWS[0];
+  const mLast=valid.filter(n=>last.numbers.includes(n)).length;
+  const catLvl=mLast>=14?14:mLast>=13?13:mLast>=12?12:mLast>=11?11:mLast>=10?10:null;
+  // distribución de aciertos contra todo el historial
+  const dist=new Array(15).fill(0);
+  DRAWS.forEach(d=>{const m=valid.filter(n=>d.numbers.includes(n)).length; dist[m]++;});
+  const histRows=dist.map((c,m)=>`${m} aciertos: ${c}`).filter((s)=>true).join(' · ');
+  const best=dist.reduce((bi,bc,i)=>bc>dist[bi]?i:bi,0);
+  res.innerHTML=`
+    <div class="card">
+      <b>Tu jugada (${valid.length} nº):</b> ${valid.map(n=>`<span class="ball">${n}</span>`).join('')}
+      ${out.length?`<br><span class="bad">Descartados fuera de 1-25: ${out.join(' ')}</span>`:''}
+      ${valid.length!==14?`<br><span class="bad">Kino juega con 14 números; ingresaste ${valid.length}.</span>`:''}
+    </div>
+    <div class="card">
+      <b>Último sorteo Nº ${last.sorteo} (${fmtDate(last.fecha)}):</b> ${last.numbers.map(n=>`<span class="ball">${n}</span>`).join('')}<br>
+      <b>Aciertos:</b> ${mLast} ${catLvl?`<span class="ok">(categoría ${catLvl} aciertos)</span>`:'<span class="muted">(sin premio en categorías 10+)</span>'}
+    </div>
+    <div class="card">
+      <b>Contra el historial completo (${DRAWS.length} sorteos):</b><br>
+      ${histRows}<br>
+      <span class="muted">La jugada tuvo como máximo ${best} aciertos en el pasado; eso no dice nada del futuro.</span>
+    </div>`;
+}
+
+renderHistorial();
+</script>
+</body>
+</html>
