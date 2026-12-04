@@ -409,6 +409,7 @@
 <nav class="tabs">
   <div class="tabs-inner">
     <button class="tab active" data-tab="comprobar" onclick="show('comprobar')">🎯 Cartón & Mis Jugadas</button>
+    <button class="tab" data-tab="duelo" onclick="show('duelo')">🏆 Duelo 007</button>
     <button class="tab" data-tab="historial" onclick="show('historial')">📋 Sorteos & Variantes</button>
     <button class="tab" data-tab="combinar" onclick="show('combinar')">🎲 Generador</button>
     <button class="tab" data-tab="simulador" onclick="show('simulador')">🧪 Simulador Monte Carlo</button>
@@ -484,7 +485,36 @@
     </div>
   </section>
 
-  <!-- TAB 2: HISTORIAL & VARIANTES -->
+  <!-- TAB 2: DUELO 007 & ACCOUNTABILITY -->
+  <section id="duelo">
+    <div class="bond-banner">
+      <div>
+        <h3>🏆 Duelo 007 · Accountability en Vivo (Sellado en Git)</h3>
+        <p>Antes de cada sorteo sellamos públicamente 4 jugadas en GitHub (sin borrar ni editar jamás). Al salir el resultado oficial, se califican solas. <b>No es predicción</b>: es un experimento transparente para medir si alguna táctica le gana al azar puro.</p>
+        <div style="margin-top:8px">
+          <a href="https://github.com/alexdechile/kina/commits/master/data/picks_log.json" target="_blank" rel="noopener" style="color:#FFC800;font-size:12px">🔍 Auditar sellos e historial inmutable en GitHub →</a>
+        </div>
+      </div>
+      <!-- Vector Trofeo Dorado + Sello 007 -->
+      <svg class="bond-art" viewBox="0 0 160 104" aria-hidden="true">
+        <circle cx="80" cy="52" r="44" fill="#FFC800" opacity="0.16"/>
+        <path d="M56 22 H104 V42 C104 58 93 68 80 68 C67 68 56 58 56 42 Z" fill="#FFC800" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M56 28 H42 C42 44 48 52 58 52" fill="none" stroke="#FFC800" stroke-width="4" stroke-linecap="round"/>
+        <path d="M104 28 H118 C118 44 112 52 102 52" fill="none" stroke="#FFC800" stroke-width="4" stroke-linecap="round"/>
+        <rect x="74" y="68" width="12" height="14" fill="#DFA600"/>
+        <rect x="60" y="82" width="40" height="10" rx="4" fill="#FF4B4B" stroke="#FFFFFF" stroke-width="2"/>
+        <text x="80" y="49" text-anchor="middle" font-size="16" font-weight="900" fill="#131F24">007</text>
+        <circle cx="126" cy="24" r="11" fill="#58CC02" stroke="#FFFFFF" stroke-width="2"/>
+        <text x="126" y="28" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">✓</text>
+      </svg>
+    </div>
+
+    <div id="dueloPending"></div>
+    <div id="dueloBoard"></div>
+    <div id="dueloHistory"></div>
+  </section>
+
+  <!-- TAB 3: HISTORIAL & VARIANTES -->
   <section id="historial">
     <div id="latestVariantsBox"></div>
 
@@ -679,6 +709,7 @@
 <script>
 const RAW = __DATA__;
 const LATEST = __LATEST__ || {};
+const PICKS_LOG = __PICKS__ || [];
 const DRAWS = RAW.map(d => ({ sorteo: d[0], fecha: d[1], numbers: d[2] })); // newest first
 const STORAGE_CARDS = 'kina_my_cards_v2';
 const STORAGE_THEME = 'kina_theme_v2';
@@ -738,6 +769,7 @@ function show(id) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
   if (id === 'stats') renderStats();
   if (id === 'historial') renderHistorial();
+  if (id === 'duelo') renderDuelo();
 }
 
 // --- Hero ---
@@ -1403,6 +1435,156 @@ function renderStats() {
   ).join('');
 }
 
+// --- Duelo 007 & Accountability ---
+const AGENTS = [
+  { key: 'bond',   name: '✨ Kina 007 Anti-Cliché', desc: 'Propuesta titular: azar sin patrones cliché para no repartir pozo', pill: 'ok' },
+  { key: 'random', name: '🎲 Azar Puro',            desc: 'Benchmark científico (uniforme sin filtros)', pill: '' },
+  { key: 'hot',    name: '🔥 Team Calientes',       desc: 'Ponderado por números más frecuentes del historial', pill: 'bad' },
+  { key: 'cold',   name: '⏳ Team Atrasados',       desc: 'Ponderado por números con más sorteos sin salir', pill: 'warn' }
+];
+
+function fmtTimestamp(iso) {
+  if (!iso) return '-';
+  const [d, t] = iso.split('T');
+  return `${fmtDate(d)} · ${(t || '').slice(0, 5)} Chile`;
+}
+
+function renderDuelo() {
+  const pendingBox = document.getElementById('dueloPending');
+  const boardBox = document.getElementById('dueloBoard');
+  const histBox = document.getElementById('dueloHistory');
+
+  if (!Array.isArray(PICKS_LOG) || !PICKS_LOG.length) {
+    pendingBox.innerHTML = '<div class="card"><p class="muted">Aún no hay rondas selladas en el registro.</p></div>';
+    boardBox.innerHTML = '';
+    histBox.innerHTML = '';
+    return;
+  }
+
+  const pending = [...PICKS_LOG].reverse().find(e => e.status === 'pending');
+  const graded = [...PICKS_LOG].filter(e => e.status === 'graded' && e.result).reverse();
+
+  // 1. Próximo sorteo sellado
+  if (pending) {
+    const cardsHtml = AGENTS.map(a => {
+      const nums = (pending.picks && pending.picks[a.key]) || [];
+      const orig = nums.length === 14 ? analyzeOriginality(nums) : { score: 0, pillCls: '' };
+      return `
+        <div class="card-sub">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <b>${a.name}</b>
+            <span class="pill ${orig.pillCls}">Orig. ${orig.score}/100</span>
+          </div>
+          <p class="muted" style="margin:3px 0 8px">${a.desc}</p>
+          <div>${nums.map(n => `<span class="ball sm ${bandCls(n)}">${n}</span>`).join('')}</div>
+          <div class="btn-group" style="margin:8px 0 0">
+            <button class="btn sm sky" onclick='setTicketNums(${JSON.stringify(nums)});show("comprobar");toast("Cargada en el cartón 5×5")'>🎯 Probar en cartón</button>
+            <button class="btn sm secondary" onclick='navigator.clipboard?.writeText("${nums.join(" - ")}").then(()=>toast("Copiada"))'>📋 Copiar</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    pendingBox.innerHTML = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <h3 style="margin:0">🔒 Jugadas selladas para el próximo sorteo #${pending.sorteo}</h3>
+            <span class="muted">Sellado en Git: <b>${fmtTimestamp(pending.sealed_at)}</b>${pending.fechaEstimada ? ` · Sorteo estimado: ${escapeHtml(pending.fechaEstimada)}` : ''}</span>
+          </div>
+          <span class="pill warn">Esperando resultado oficial</span>
+        </div>
+        <div class="row2" style="margin-top:10px">${cardsHtml}</div>
+      </div>`;
+  } else {
+    pendingBox.innerHTML = '';
+  }
+
+  // 2. Marcador acumulado
+  if (!graded.length) {
+    boardBox.innerHTML = `
+      <div class="card">
+        <h3>📊 Marcador Acumulado (Accountability)</h3>
+        <div class="card-sub">
+          <b>⏳ Experimento recién inaugurado con el sorteo #${pending ? pending.sorteo : '-'}.</b>
+          <p class="muted" style="margin:4px 0 0">Por honestidad estricta no inventamos puntajes de sorteos pasados. Apenas Lotería publique el próximo resultado oficial, GitHub Actions calificará automáticamente estas 4 jugadas selladas y abrirá el marcador público (promedio teórico esperado: <b>7,84 aciertos</b>).</p>
+        </div>
+      </div>`;
+    histBox.innerHTML = '';
+    return;
+  }
+
+  const stats = AGENTS.map(a => {
+    let totalHits = 0, maxH = 0, wins10 = 0, won = 0;
+    const n = graded.length;
+    for (const g of graded) {
+      const h = (g.result.hits && g.result.hits[a.key]) || 0;
+      const p = (g.result.prizes && g.result.prizes[a.key]) || 0;
+      totalHits += h;
+      if (h > maxH) maxH = h;
+      if (h >= 10) wins10++;
+      won += p;
+    }
+    const spent = n * 1000;
+    return { ...a, n, avg: totalHits / n, maxH, wins10, won, net: won - spent };
+  }).sort((a, b) => b.avg - a.avg);
+
+  const lastG = graded[0];
+  boardBox.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <h3 style="margin:0">📊 Marcador Acumulado (${graded.length} sorteo${graded.length === 1 ? '' : 's'} auditado${graded.length === 1 ? '' : 's'})</h3>
+        <span class="pill ok">Último evaluado: #${lastG.sorteo} (${fmtDate(lastG.result.fecha)})</span>
+      </div>
+      <div class="table-wrap" style="margin-top:8px">
+        <table>
+          <thead><tr><th>Perfil</th><th>Promedio (teór. 7,84)</th><th>Máximo</th><th>Premios 10+</th><th>Balance ficticio</th></tr></thead>
+          <tbody>
+            ${stats.map((s, idx) => `
+              <tr>
+                <td><b>${idx === 0 ? '🥇 ' : ''}${s.name}</b></td>
+                <td><b>${s.avg.toFixed(2)}</b> / 14</td>
+                <td>${s.maxH}</td>
+                <td>${s.wins10}</td>
+                <td class="${s.net >= 0 ? 'ok-txt' : 'bad-txt'}">${s.net >= 0 ? '+' : ''}${fmtCLP(s.net)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  // 3. Bitácora sorteo a sorteo
+  histBox.innerHTML = `
+    <div class="card">
+      <h3>📜 Bitácora transparente (sorteo a sorteo · nada se borra)</h3>
+      ${graded.map(g => {
+        const offSet = new Set(g.result.nums || []);
+        const rows = AGENTS.map(a => {
+          const h = g.result.hits[a.key] || 0;
+          const nums = g.picks[a.key] || [];
+          return `
+            <div style="margin:6px 0">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <b style="font-size:12.5px">${a.name}</b>
+                <span class="pill ${h >= 10 ? 'ok' : ''}">${h} aciertos${h >= 10 ? ' 🎉' : ''}</span>
+              </div>
+              <div style="margin-top:3px">${nums.map(n => `<span class="ball sm ${bandCls(n)} ${offSet.has(n) ? 'hit' : ''}">${n}</span>`).join('')}</div>
+            </div>`;
+        }).join('');
+        return `
+          <div class="card-sub">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+              <b>Sorteo #${g.sorteo} (${fmtDate(g.result.fecha)})</b>
+              <span class="muted">Sellado: ${fmtTimestamp(g.sealed_at)}</span>
+            </div>
+            <div style="margin:6px 0 8px">
+              <span class="muted">Oficiales:</span> ${(g.result.nums || []).map(n => `<span class="ball sm ${bandCls(n)}">${n}</span>`).join('')}
+            </div>
+            ${rows}
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
 // --- Boot ---
 (function init() {
   const savedTheme = localStorage.getItem(STORAGE_THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -1412,6 +1594,7 @@ function renderStats() {
   renderLatestVariants();
   renderMyCards();
   renderProbTable();
+  renderDuelo();
 
   // Cargar jugada desde URL hash (#j=1-2-...)
   const m = location.hash.match(/j=([\d\-]+)/);

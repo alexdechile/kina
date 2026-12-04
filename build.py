@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Construye index.html a partir de app_template.html + data/kino_draws.json + data/latest_full.json.
+"""Construye index.html a partir de app_template.html + data/*.json.
 
-Los datos se embeben compactamente como filas [sorteo, fecha, [números]].
-El resultado es index.html (funciona 100% offline, una sola página, PWA-ready).
+Los datos se embeben compactamente para que index.html funcione 100% offline.
 """
 import json
 from pathlib import Path
@@ -10,23 +9,32 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 
 
+def read_json_or(path: Path, default):
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return default
+
+
 def main():
     tmpl = (BASE / "app_template.html").read_text(encoding="utf-8")
-    draws = json.loads((BASE / "data" / "kino_draws.json").read_text(encoding="utf-8"))
+    draws = read_json_or(BASE / "data" / "kino_draws.json", [])
     # data está en orden ascendente; la app espera primero el más reciente
     rows = [[d["sorteo"], d["fecha"], d["nums"]] for d in reversed(draws)]
     data = json.dumps(rows, separators=(",", ":"))
 
-    latest_path = BASE / "data" / "latest_full.json"
-    if latest_path.exists():
-        latest_full = json.loads(latest_path.read_text(encoding="utf-8"))
-    else:
-        latest_full = {}
+    latest_full = read_json_or(BASE / "data" / "latest_full.json", {})
     latest_json = json.dumps(latest_full, ensure_ascii=False, separators=(",", ":"))
 
-    out = tmpl.replace("__DATA__", data).replace("__LATEST__", latest_json)
+    picks_log = read_json_or(BASE / "data" / "picks_log.json", [])
+    picks_json = json.dumps(picks_log, ensure_ascii=False, separators=(",", ":"))
+
+    out = (
+        tmpl.replace("__DATA__", data)
+        .replace("__LATEST__", latest_json)
+        .replace("__PICKS__", picks_json)
+    )
     (BASE / "index.html").write_text(out, encoding="utf-8")
-    print(f"index.html generado ({len(rows)} sorteos, {len(out):,} bytes)")
+    print(f"index.html generado ({len(rows)} sorteos, {len(picks_log)} rondas Duelo 007, {len(out):,} bytes)")
 
 
 if __name__ == "__main__":

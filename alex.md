@@ -2,6 +2,12 @@
 
 ## Último Realizado
 
+- **Duelo 007 & Accountability en Vivo (2026-12-03):**
+  - Nuevo registro público inmutable `data/picks_log.json`: antes de cada sorteo, `sync.py` sella automáticamente 4 jugadas (`✨ Kina 007 Anti-Cliché`, `🎲 Azar Puro`, `🔥 Team Calientes` y `⏳ Team Atrasados`) y las califica solas apenas aparece el resultado oficial en la API de Lotería.
+  - Inaugurado sellando el próximo sorteo **#3314** (`4 de diciembre 2026`), sin datos inventados del pasado.
+  - Nueva pestaña **🏆 Duelo 007** con marcador acumulado, bitácora transparente sorteo a sorteo y enlace directo para auditar los commits de `data/picks_log.json` en GitHub.
+  - Rediseño **Tropical / Duolingo** + 4 ilustraciones vectoriales estilo **James Bond en el casino**, botón **Buy Me a Coffee** en header y footer, y disclaimer legal chileno (Ley N° 19.039, Ley N° 19.628 / N° 21.719 de privacidad total y pacto de donación a la Teletón).
+
 - **Kina v2 (2026-12-03):**
   - **Auto-sync oficial (`sync.py`):** consulta `https://rckino.loteria.cl/api/sorteos` (y `?sorteo=<N>` para sorteos faltantes), actualiza `data/kino_draws.json` y guarda `data/latest_full.json` con premios y las 6 variantes oficiales (Kino, ReKino, RequeteKino, Chao Jefe $2M, Chao Jefe $3M y Súper Combo Marraqueta).
   - **CI/CD en la nube (`.github/workflows/sync-and-deploy.yml`):** cron automático después de cada sorteo (miércoles, viernes y domingo), reconstrucción de `index.html`, validación estadística y despliegue automático a GitHub Pages.

@@ -9,7 +9,10 @@ Aplicación web estática, **PWA instalable y 100% offline**, construida con los
    - Comprueba al instante contra el último sorteo y **todas sus variantes** (Kino, ReKino, RequeteKino, Chao Jefe $2M, Chao Jefe $3M y Súper Combo Marraqueta).
    - **Medidor de Originalidad (Anti-Cliché):** detecta filas/columnas/diagonales completas, secuencias largas y sesgo a fechas 1–12. No mejora la chance de ganar, pero reduce el riesgo de compartir el pozo.
    - **Backtesting con dinero real:** compara tu jugada contra los **2.515+ sorteos históricos** (2006–presente) estimando gasto vs. premios recuperados.
-2. **Sorteos & Variantes:**
+2. **🏆 Duelo 007 (Accountability en Vivo sellado en Git):**
+   - Antes de cada sorteo, `sync.py` sella públicamente en `data/picks_log.json` 4 combinaciones (*Kina 007 Anti-Cliché*, *Azar Puro*, *Team Calientes* y *Team Atrasados*).
+   - Tras cada sorteo oficial, GitHub Actions las califica automáticamente, actualiza el marcador acumulado y sella el siguiente sorteo, con historial 100% auditable en GitHub.
+3. **Sorteos & Variantes:**
    - Último sorteo oficial completo con pozo estimado, ganadores y premios por categoría.
    - Historial completo buscable por Nº de sorteo, fecha o número específico.
 3. **Generador de combinaciones:**
@@ -32,6 +35,7 @@ Aplicación web estática, **PWA instalable y 100% offline**, construida con los
 - `.github/workflows/sync-and-deploy.yml` — Sincronización programada y despliegue a GitHub Pages.
 - `data/kino_draws.json` — Histórico oficial (2.515 sorteos, 08-01-2006 → presente).
 - `data/latest_full.json` — Último sorteo con premios y 6 variantes oficiales.
+- `data/picks_log.json` — Registro público e inmutable del Duelo 007 (jugadas selladas antes de cada sorteo + resultados).
 
 ## Uso local
 
