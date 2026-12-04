@@ -1,0 +1,19 @@
+{
+  "name": "Kina — Kino Chile",
+  "short_name": "Kina",
+  "description": "Historial oficial de Kino Chile, cartón interactivo, Mis Cartones, estadísticas y simulador Monte Carlo sin humo.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131F24",
+  "theme_color": "#1CB0F6",
+  "lang": "es-CL",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

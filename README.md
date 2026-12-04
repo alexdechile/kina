@@ -1,49 +1,46 @@
-# Kina — Kino (Chile): investigación + app de combinaciones (sin falsas promesas)
+# Kina — Kino (Chile): historial oficial, Cartón 5×5 y Laboratorio sin humo
 
-## Qué encontré en repos y fuentes
+Aplicación web estática, **PWA instalable y 100% offline**, construida con los resultados oficiales de **Kino (Lotería de Concepción)** y enfocada en transparencia matemática: **el historial no predice sorteos futuros**.
 
-Sí, hay datos recopilados de Kino, tanto en repos de terceros como en una **planilla oficial**:
+## Qué incluye Kina v2
 
-- **Fuente oficial (la mejor):** Lotería de Concepción publica el histórico completo en
-  `https://estkino.loteria.cl/api/estadistica/download` (xlsx, 3,7 MB, hoja "Kino") y una API JSON de sorteos
-  recientes en `https://rckino.loteria.cl/api/sorteos` (hasta sorteo 3313, 02-12-2026).
-  Ambas respondieron OK desde este entorno. La planilla contiene **3.314 filas**: 799 de formato antiguo de
-  15 números (1990-2005) y **2.515 del formato actual de 14 números** (sorteo 799, 08-01-2006 → sorteo 3313,
-  02-12-2026). Numeración consecutiva, 14 números únicos del 1 al 25 por sorteo.
-- **Repo con dataset + dashboard:** [jmryanez/kino-chile-analisis](https://github.com/jmryanez/kino-chile-analisis) —
-  usa la misma planilla oficial; su CSV de frecuencias coincide **exactamente** con el dataset extraído aquí
-  (0 discrepancias sobre 2.497 sorteos). Incluye dashboard (GitHub Pages) y prueba χ² (p≈0,97).
-- **Repos de scraping (sin dataset propio):**
-  - [77ruben/kino-scraper](https://github.com/77ruben/kino-scraper) — scraper de resultadoskinochile.com (~1.700 sorteos, dic 2012–may 2026).
-  - [Alejandroguerra/loterias-chile-bot](https://github.com/Alejandroguerra/loterias-chile-bot) — "predicción" para Loto y Kino; no recomendado (el azar no predice).
-  - [lucasmelo201009-sys/LOTO-KINO-CHILE](https://github.com/lucasmelo201009-sys/LOTO-KINO-CHILE) — solo un index.html.
-- **Otros:** [gntouts/opap](https://github.com/gntouts/opap) es de **OTRO** Kino (OPAP, Grecia), no de Chile.
+1. **Cartón interactivo 5×5 & Mis Cartones (`localStorage`):**
+   - Marca tus 14 números tocando la grilla 1–25, pega texto o carga desde un link compartido (`#j=...`).
+   - Comprueba al instante contra el último sorteo y **todas sus variantes** (Kino, ReKino, RequeteKino, Chao Jefe $2M, Chao Jefe $3M y Súper Combo Marraqueta).
+   - **Medidor de Originalidad (Anti-Cliché):** detecta filas/columnas/diagonales completas, secuencias largas y sesgo a fechas 1–12. No mejora la chance de ganar, pero reduce el riesgo de compartir el pozo.
+   - **Backtesting con dinero real:** compara tu jugada contra los **2.515+ sorteos históricos** (2006–presente) estimando gasto vs. premios recuperados.
+2. **Sorteos & Variantes:**
+   - Último sorteo oficial completo con pozo estimado, ganadores y premios por categoría.
+   - Historial completo buscable por Nº de sorteo, fecha o número específico.
+3. **Generador de combinaciones:**
+   - 5 criterios: *Anti-Cliché (recomendado)*, *Aleatoria pura*, *Balanceada*, *Más frecuentes* y *Más atrasados* (aclarando siempre que todas tienen probabilidad exacta `1 / 4.457.400`).
+4. **Laboratorio Monte Carlo:**
+   - Simula 1 a 500 años de juego (156 sorteos/año) usando la distribución hipergeométrica exacta de Kino, con gráfico SVG de dinero gastado vs. recuperado y simulador geométrico *"¿cuántos años hasta acertar 14?"*.
+5. **Estadísticas descriptivas:**
+   - Filtro por período (todo, 5 años, 1 año, últimos 100 sorteos), frecuencias 1–25 con prueba χ² y p-valor, histograma SVG de sumas (media teórica `182,0`) y atrasos actuales.
+6. **Auto-sync en la nube (GitHub Actions + GitHub Pages):**
+   - `sync.py` consulta `https://rckino.loteria.cl/api/sorteos`, agrega sorteos nuevos, reconstruye `index.html` y despliega automáticamente después de cada sorteo (miércoles, viernes y domingo).
 
-## Verificación estadística (dataset propio, 2.515 sorteos)
+## Archivos del repositorio
 
-- χ² = 12,5 con 24 gl → **p ≈ 0,97**: compatible con sorteo uniforme. No hay sesgo detectable.
-- Suma media por sorteo: ~167; pares promedio: ~7 de 14.
-- Conclusión honesta: **el historial no predice nada**. Los "calientes", "atrasados" y patrones son ruido.
+- `index.html` — App final lista para abrir o desplegar (datos embebidos).
+- `app_template.html` — Plantilla editable de la app v2.
+- `sync.py` — Sincronizador oficial sin dependencias (Python 3 stdlib).
+- `build.py` — Embebe `data/kino_draws.json` y `data/latest_full.json` en `index.html`.
+- `analysis.py` — Estadísticas descriptivas en consola (Python 3 stdlib).
+- `manifest.json`, `sw.js`, `icon.svg` — Soporte PWA e instalación offline.
+- `.github/workflows/sync-and-deploy.yml` — Sincronización programada y despliegue a GitHub Pages.
+- `data/kino_draws.json` — Histórico oficial (2.515 sorteos, 08-01-2006 → presente).
+- `data/latest_full.json` — Último sorteo con premios y 6 variantes oficiales.
 
-## La app (`index.html`)
+## Uso local
 
-Una sola página, offline, sin dependencias, con los **2.515 sorteos oficiales embebidos**:
+```bash
+python3 sync.py      # Trae sorteos nuevos desde rckino.loteria.cl
+python3 build.py     # Regenera index.html
+python3 analysis.py  # Reporte estadístico rápido en consola
+```
 
-1. **Historial**: tabla con búsqueda por Nº de sorteo y "mostrar 100 más".
-2. **Estadísticas**: frecuencia 1-25 con χ² y p-valor, más/menos frecuentes, suma media, pares promedio, atraso.
-3. **Combinaciones**: 4 criterios (aleatoria, balanceada, más frecuentes, más atrasados); cada tarjeta aclara que
-   **no mejora la probabilidad** (todas valen 1 / 4.457.400).
-4. **Comprobar tu jugada**: compara contra el último sorteo (categoría 14/13/12/11/10) y contra el historial completo.
+## Nota de fuentes y juego responsable
 
-## Archivos
-
-- `index.html` — la app final (datos oficiales embebidos).
-- `app_template.html` — plantilla editable (sin datos); reconstruir con `build` equivalente.
-- `data/kino_draws.json` — dataset oficial completo (2.515 sorteos).
-- `analysis.py` — estadísticas descriptivas del dataset (Python 3, sin dependencias).
-- `kina_app.png` — captura.
-
-## Nota de fuentes
-
-La planilla oficial declara que sus resultados "no son oficiales" y que los oficiales son los publicados en
-agencias. Antes de reclamar premios, verificar siempre en loteria.cl o en la agencia. Juego responsable.
+Los resultados oficiales son los publicados por **Lotería de Concepción** en [loteria.cl](https://www.loteria.cl/juegos/kino/) y agencias autorizadas. Antes de reclamar premios, verifica siempre en la fuente oficial. Juego responsable (ayuda gratuita en Chile: `800 200 818`).

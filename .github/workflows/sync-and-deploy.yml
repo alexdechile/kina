@@ -1,0 +1,68 @@
+name: Sync Kino & Deploy Pages
+
+on:
+  schedule:
+    # Miércoles, viernes y domingo ~22:30 hora Chile (UTC-3 => 01:30 UTC jue/sáb/lun)
+    - cron: "30 1 * * 1,4,6"
+  workflow_dispatch:
+  push:
+    branches: ["master"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "kina-sync-pages"
+  cancel-in-progress: false
+
+jobs:
+  sync-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync official Lotería draws
+        run: python3 sync.py
+
+      - name: Build index.html
+        run: python3 build.py
+
+      - name: Run statistical sanity check
+        run: python3 analysis.py
+
+      - name: Commit updated data if changed
+        if: github.event_name != 'push'
+        run: |
+          if [[ -n "$(git status --porcelain data/ index.html)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/ index.html
+            git commit -m "chore(data): sincronizar sorteos oficiales de Kino"
+            git push
+          else
+            echo "Sin cambios nuevos en sorteos."
+          fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+  deploy:
+    needs: sync-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
