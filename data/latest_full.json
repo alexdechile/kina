@@ -1,38 +1,38 @@
 {
-  "sorteo": 3320,
-  "fecha": "2026-12-18",
-  "fechaProximoSorteo": "20 de diciembre 2026",
-  "pozoTotal": "5.400",
+  "sorteo": 3321,
+  "fecha": "2026-12-20",
+  "fechaProximoSorteo": "23 de diciembre 2026",
+  "pozoTotal": "5.250",
   "categorias": [
     {
       "nombre": "14 Aciertos",
       "ganadores": "0",
       "premioIndividual": "-",
-      "premioTotal": "$95.014.865"
+      "premioTotal": "$143.906.165"
     },
     {
       "nombre": "13 Aciertos",
-      "ganadores": "4",
-      "premioIndividual": "$1.462.996",
-      "premioTotal": "$5.971.411"
+      "ganadores": "6",
+      "premioIndividual": "$2.057.763",
+      "premioTotal": "$12.598.549"
     },
     {
       "nombre": "12 Aciertos",
-      "ganadores": "171",
+      "ganadores": "231",
       "premioIndividual": "$10.000",
-      "premioTotal": "$1.710.000"
+      "premioTotal": "$2.310.000"
     },
     {
       "nombre": "11 Aciertos",
-      "ganadores": "2.299",
-      "premioIndividual": "$3.500",
-      "premioTotal": "$8.046.500"
+      "ganadores": "3.189",
+      "premioIndividual": "$4.000",
+      "premioTotal": "$12.756.000"
     },
     {
       "nombre": "10 Aciertos",
-      "ganadores": "13.774",
-      "premioIndividual": "$1.000",
-      "premioTotal": "$13.774.000"
+      "ganadores": "18.773",
+      "premioIndividual": "$1.500",
+      "premioTotal": "$28.159.500"
     }
   ],
   "variantes": [
@@ -40,89 +40,89 @@
       "code": 0,
       "name": "Kino",
       "nums": [
-        2,
         3,
         4,
-        5,
-        6,
-        7,
         8,
+        9,
         10,
-        12,
-        15,
+        11,
+        13,
+        14,
+        17,
+        18,
         19,
         20,
-        21,
-        24
+        22,
+        23
       ],
       "desc": "Estimado a repartir entre todas las categorías Kino",
       "mensaje": "No hubo ganadores con 14 Aciertos.",
-      "pozo": "520"
+      "pozo": "310"
     },
     {
       "code": 1,
       "name": "ReKino",
       "nums": [
-        1,
-        4,
+        2,
+        3,
         5,
         6,
-        8,
-        9,
-        10,
+        7,
+        11,
+        13,
         14,
         15,
-        16,
         17,
-        19,
-        21,
-        24
+        20,
+        23,
+        24,
+        25
       ],
       "desc": "Estimado a repartir entre todas las categorías ReKino",
       "mensaje": "No hubo ganadores con 14 Aciertos.",
-      "pozo": "980"
+      "pozo": "1.010"
     },
     {
       "code": 2,
       "name": "RequeteKino",
       "nums": [
         1,
-        2,
+        3,
+        4,
+        5,
         7,
-        9,
-        13,
-        15,
-        16,
+        8,
+        10,
+        11,
+        14,
         17,
         18,
-        19,
+        21,
         22,
-        23,
-        24,
-        25
+        23
       ],
       "desc": "Estimado a repartir entre todas las categorías RequeteKino",
       "mensaje": "No hubo ganadores con 14 Aciertos.",
-      "pozo": "620"
+      "pozo": "650"
     },
     {
       "code": 3,
       "name": "Chao Jefe $2M",
       "nums": [
         1,
-        2,
-        5,
+        3,
+        4,
         7,
         8,
-        12,
+        11,
+        13,
         14,
         15,
-        16,
+        17,
         18,
-        19,
-        21,
+        20,
         23,
-        25
+        24
       ],
       "desc": "Sueldo de $2.000.000 mensuales, por 50 años, heredable",
       "mensaje": "No hubo ganadores con 14 Aciertos.",
@@ -136,16 +136,16 @@
         2,
         3,
         4,
+        5,
         6,
         7,
-        8,
         9,
-        11,
-        13,
-        19,
+        10,
+        16,
+        17,
+        18,
         20,
-        24,
-        25
+        21
       ],
       "desc": "Sueldo de $3.000.000 mensuales, por 30 años, heredable",
       "mensaje": "No hubo ganadores con 14 Aciertos.",
@@ -156,18 +156,18 @@
       "name": "Súper Combo Marraqueta",
       "nums": [
         1,
-        2,
         4,
         7,
         8,
+        10,
         11,
-        16,
-        17,
+        12,
+        13,
+        15,
         18,
         19,
-        20,
         21,
-        23,
+        22,
         24
       ],
       "desc": "1 Casa + 1 SUV + Sueldo de $1 Millón por 50 años Heredable + 1 Viaje",
