@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+loto_sync.log
+error_sync.log
