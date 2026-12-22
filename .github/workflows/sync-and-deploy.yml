@@ -1,9 +1,9 @@
-name: Sync Kino & Deploy Pages
+name: Sync Kino & Loto & Deploy Pages
 
 on:
   schedule:
-    # Miércoles, viernes y domingo ~22:30 hora Chile (UTC-3 => 01:30 UTC jue/sáb/lun)
-    - cron: "30 1 * * 1,4,6"
+    # Kino: mié/vie/dom · Loto: mar/jue/dom (~21:00-22:30 CLT => 01:30 UTC lun/mié/jue/vie/sáb)
+    - cron: "30 1 * * 1,3,4,5,6"
   workflow_dispatch:
   push:
     branches: ["master"]
@@ -29,8 +29,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Sync official Lotería draws
+      - name: Sync official Lotería (Kino) draws
         run: python3 sync.py
+
+      - name: Sync official Polla Chilena (Loto) draws
+        continue-on-error: true
+        run: python3 sync_loto.py
 
       - name: Build index.html
         run: python3 build.py
@@ -45,7 +49,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/ index.html
-            git commit -m "chore(data): sincronizar sorteos oficiales de Kino"
+            git commit -m "chore(data): sincronizar sorteos oficiales de Kino y Loto"
             git push
           else
             echo "Sin cambios nuevos en sorteos."

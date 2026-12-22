@@ -2,6 +2,12 @@
 
 ## Último Realizado
 
+- **Módulo completo de Loto Chile integrado (2026-12-22):**
+  - Nuevo sincronizador oficial `sync_loto.py` contra la API JSON de Polla Chilena (`https://www.polla.cl/es/get/draw/with/prizes`, `gameId=5271`), generando `data/loto_draws.json` (299 sorteos oficiales iniciales) y `data/loto_latest.json` (Loto Clásico + Comodín, Recargado, Revancha, Desquite, 10 Jubilazos y categorías de premios).
+  - Nuevo selector **🎯 Kino Chile ↔ 🎲 Loto Chile** en la cabecera de la app (persistido en `localStorage` y con soporte de link directo `#loto` / `#lj=...`).
+  - Cartón interactivo **6 de 41**, resaltado de aciertos (verde) y comodín (dorado), **Medidor de Originalidad** (anti-cumpleaños, secuencias y progresiones), verificador contra las 4 variantes, backtesting reciente, **Mis Cartones Loto**, **Generador**, **Historial & Variantes** y **Estadísticas** (frecuencias/atrasos 1–41).
+  - Workflow `.github/workflows/sync-and-deploy.yml` actualizado para sincronizar Kino y Loto (`cron: 30 1 * * 1,3,4,5,6`) y desplegar ambos automáticamente en GitHub Pages.
+
 - **Duelo 007 & Accountability en Vivo (2026-12-03):**
   - Nuevo registro público inmutable `data/picks_log.json`: antes de cada sorteo, `sync.py` sella automáticamente 4 jugadas (`✨ Kina 007 Anti-Cliché`, `🎲 Azar Puro`, `🔥 Team Calientes` y `⏳ Team Atrasados`) y las califica solas apenas aparece el resultado oficial en la API de Lotería.
   - Inaugurado sellando el próximo sorteo **#3314** (`4 de diciembre 2026`), sin datos inventados del pasado.

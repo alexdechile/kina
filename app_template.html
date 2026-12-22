@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1CB0F6">
-<meta name="description" content="Historial oficial de Kino Chile, cartón interactivo 5×5, Mis Cartones, estadísticas reales y simulador Monte Carlo sin humo.">
-<title>Kina — Kino Chile · Historial oficial, Cartón 5×5 y Laboratorio</title>
+<meta name="description" content="Historial oficial de Kino y Loto Chile, cartones interactivos, Mis Cartones, estadísticas reales y simulador Monte Carlo sin humo.">
+<title>Kina — Kino & Loto Chile · Historial oficial, Cartones y Laboratorio</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
@@ -350,6 +350,62 @@
   .svg-box { width: 100%; overflow-x: auto; }
   .svg-box svg { display: block; width: 100%; height: auto; }
 
+  /* Game switcher (Kino <-> Loto) */
+  .game-switch {
+    display: inline-flex; gap: 6px; padding: 5px;
+    background: rgba(19, 31, 36, 0.28); border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 16px; margin-top: 12px;
+  }
+  .game-btn {
+    border: 2px solid transparent; background: transparent; color: #fff;
+    padding: 7px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 900;
+    cursor: pointer; transition: background .15s, color .15s, transform .08s;
+  }
+  .game-btn:hover { background: rgba(255,255,255,0.18); }
+  .game-btn:active { transform: translateY(1px); }
+  .game-btn.active {
+    background: #fff; color: #1c2b33;
+    border-bottom: 4px solid rgba(0,0,0,0.14);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+  }
+  [data-theme="dark"] .game-btn.active {
+    background: #1a2b33; color: #ffc800; border-color: #ffc800; border-bottom-color: #dfa600;
+  }
+  header.mode-loto {
+    background: linear-gradient(135deg, #ff4b4b 0%, #ff9600 55%, #ffc800 100%);
+  }
+
+  /* Loto 6/41 grid */
+  .loto-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px;
+    max-width: 390px; margin: 12px 0;
+  }
+  @media (max-width: 420px) { .loto-grid { grid-template-columns: repeat(6, 1fr); gap: 6px; } }
+  .l-cell {
+    aspect-ratio: 1; border-radius: 12px;
+    border: 2px solid var(--border); border-bottom: 4px solid var(--border-strong);
+    background: var(--surface-2); color: var(--text); font-size: 14.5px; font-weight: 900;
+    cursor: pointer; display: grid; place-items: center; user-select: none; padding: 0;
+    transition: transform .07s, background .12s, border-color .12s;
+  }
+  .l-cell:hover { border-color: var(--orange); transform: translateY(-1px); }
+  .l-cell:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .l-cell.sel {
+    background: var(--coral); border-color: var(--coral); border-bottom-color: var(--coral-d); color: #fff;
+  }
+  .l-cell.sel.hit {
+    background: var(--green) !important; border-color: var(--green) !important; border-bottom-color: var(--green-d) !important;
+    box-shadow: 0 0 0 3px var(--gold);
+  }
+  .l-cell.sel.comodin {
+    background: var(--gold) !important; border-color: var(--gold-d) !important; border-bottom-color: var(--gold-d) !important;
+    color: #1c2b33 !important;
+  }
+  .ball.comodin-ball {
+    background: var(--gold); border-bottom-color: var(--gold-d); color: #1c2b33;
+    text-shadow: none; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--coral);
+  }
+
   footer {
     max-width: 940px; margin: 22px auto 0; padding: 16px 14px 30px;
     font-size: 12px; color: var(--muted); border-top: 2px solid var(--border);
@@ -380,10 +436,10 @@
   <div class="head-inner">
     <div class="head-top">
       <div class="brand">
-        <div class="brand-badge">14</div>
+        <div class="brand-badge" id="brandBadge">14</div>
         <div>
-          <h1>Kina · Kino Chile</h1>
-          <p>Datos oficiales · Cartón 5×5 · Laboratorio de probabilidad sin humo</p>
+          <h1 id="brandTitle">Kina · Kino &amp; Loto Chile</h1>
+          <p id="brandSub">Datos oficiales · Cartones interactivos · Laboratorio de probabilidad sin humo</p>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
@@ -391,21 +447,26 @@
         <button class="icon-btn" id="btnTheme" onclick="toggleTheme()" title="Cambiar tema">🌙 Oscuro</button>
       </div>
     </div>
+    <div class="game-switch" role="tablist" aria-label="Elegir juego">
+      <button type="button" class="game-btn active" id="gbtnKino" onclick="switchGame('kino')">🎯 Kino Chile</button>
+      <button type="button" class="game-btn" id="gbtnLoto" onclick="switchGame('loto')">🎲 Loto Chile</button>
+    </div>
     <div class="hero-latest" id="heroLatest"></div>
   </div>
 </header>
 
 <div class="disclaimer-wrap">
   <details class="disclaimer">
-    <summary>⚠️ Aviso personal, legal y transparencia matemática (1 en 4.457.400) — tocar para leer</summary>
+    <summary>⚠️ Aviso personal, legal y transparencia matemática (Kino 1/4.457.400 · Loto 1/4.496.388) — tocar para leer</summary>
     <p><b>Nota del autor:</b> No me gusta jugar ni tengo relación alguna con los juegos de azar ni con sus operadores. Esta página nació simplemente como entretenimiento y una forma de aprender programación, estadística y probabilidad. Es solo para divertirse y entender el azar, nada más.</p>
-    <p><b>Propiedad intelectual y marcas (Ley N° 19.039, Chile):</b> <i>Kino</i>, <i>ReKino</i>, <i>RequeteKino</i>, <i>Chao Jefe</i>, <i>Súper Combo Marraqueta</i> y demás signos mencionados pertenecen exclusivamente a <b>Lotería de Concepción</b> (<a href="https://www.loteria.cl/juegos/kino/" target="_blank" rel="noopener">loteria.cl</a>). Su mención es puramente informativa y referencial; este proyecto es independiente, no tiene afiliación, patrocinio ni fines de lucro sobre dichas marcas.</p>
-    <p><b>Sin intermediación ni garantías:</b> Esta app <b>no vende boletos, no recibe apuestas, no predice resultados ni aumenta tus probabilidades</b> (cada sorteo de 14 de 25 es independiente). Cualquier aporte voluntario ("cafecito") es únicamente apoyo libre al autor por su trabajo educativo y nunca un cobro por pronósticos o juegos. Los resultados aquí exhibidos son referenciales: verifica siempre en <a href="https://www.loteria.cl/juegos/kino/" target="_blank" rel="noopener">loteria.cl</a> o agencias oficiales antes de reclamar premios. En Chile los juegos de azar son solo para mayores de 18 años.</p>
+    <p><b>Propiedad intelectual y marcas (Ley N° 19.039, Chile):</b> <i>Kino</i>, <i>ReKino</i>, <i>RequeteKino</i>, <i>Chao Jefe</i> y <i>Súper Combo Marraqueta</i> pertenecen exclusivamente a <b>Lotería de Concepción</b> (<a href="https://www.loteria.cl/juegos/kino/" target="_blank" rel="noopener">loteria.cl</a>). <i>Loto</i>, <i>Recargado</i>, <i>Revancha</i>, <i>Desquite</i> y <i>Jubilazo</i> pertenecen exclusivamente a <b>Polla Chilena de Beneficencia</b> (<a href="https://www.polla.cl/" target="_blank" rel="noopener">polla.cl</a>). Su mención es puramente informativa y referencial; este proyecto es independiente, sin afiliación, patrocinio ni fines de lucro.</p>
+    <p><b>Sin intermediación ni garantías:</b> Esta app <b>no vende boletos, no recibe apuestas, no predice resultados ni aumenta tus probabilidades</b> (cada sorteo es independiente). Cualquier aporte voluntario ("cafecito") es únicamente apoyo libre al autor por su trabajo educativo y nunca un cobro por pronósticos o juegos. Verifica siempre los resultados oficiales en <a href="https://www.loteria.cl/juegos/kino/" target="_blank" rel="noopener">loteria.cl</a> o <a href="https://www.polla.cl/" target="_blank" rel="noopener">polla.cl</a> antes de reclamar premios. En Chile los juegos de azar son solo para mayores de 18 años.</p>
     <p><b>Privacidad total (Ley N° 19.628 / N° 21.719, Chile):</b> Esta página <b>no recopila, rastrea ni almacena datos personales</b> de nadie. No usa cuentas, cookies de seguimiento ni analítica; tus cartones guardados viven únicamente en tu propio navegador (<code>localStorage</code>).</p>
-    <p><b>❤️ Pacto de buena onda:</b> Aunque el azar no se puede predecir, si algún día llegas a ganarte el Kino con una combinación armada aquí, <b>¡haz una generosa donación a la Teletón!</b></p>
+    <p><b>❤️ Pacto de buena onda:</b> Aunque el azar no se puede predecir, si algún día llegas a ganarte el Kino o el Loto con una combinación armada aquí, <b>¡haz una generosa donación a la Teletón!</b></p>
   </details>
 </div>
 
+<div id="wrapKino">
 <nav class="tabs">
   <div class="tabs-inner">
     <button class="tab active" data-tab="comprobar" onclick="show('comprobar')">🎯 Cartón & Mis Jugadas</button>
@@ -688,6 +749,123 @@
     </div>
   </section>
 </main>
+</div>
+
+<div id="wrapLoto" style="display:none">
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab active" data-ltab="loto-comprobar" onclick="showLoto('loto-comprobar')">🎯 Cartón 6/41 &amp; Mis Jugadas</button>
+    <button class="tab" data-ltab="loto-historial" onclick="showLoto('loto-historial')">📋 Sorteos &amp; Variantes</button>
+    <button class="tab" data-ltab="loto-combinar" onclick="showLoto('loto-combinar')">🎲 Generador</button>
+    <button class="tab" data-ltab="loto-stats" onclick="showLoto('loto-stats')">📊 Estadísticas</button>
+  </div>
+</nav>
+
+<main id="mainLoto">
+  <!-- LOTO TAB 1: CARTÓN 6/41 -->
+  <section id="loto-comprobar" class="active">
+    <div class="row2">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Cartón Loto (6 de 41)</h3>
+          <span class="pill" id="lotoCount">0 / 6</span>
+        </div>
+        <p class="muted" style="margin:4px 0 8px">Toca 6 números del 1 al 41. Los aciertos se marcan en <span class="ok-txt">verde</span> y el comodín en <b>dorado</b>.</p>
+        <div class="loto-grid" id="lotoGrid"></div>
+        <div class="btn-group">
+          <button class="btn sm purple" onclick="fillLoto('anti')">✨ Anti-Cliché</button>
+          <button class="btn sm sky" onclick="fillLoto('random')">🎲 Aleatorio</button>
+          <button class="btn sm secondary" onclick="clearLoto()">🧹 Limpiar</button>
+          <button class="btn sm secondary" onclick="copyLotoTicket()">📋 Copiar</button>
+          <button class="btn sm secondary" onclick="shareLotoLink()">🔗 Link</button>
+        </div>
+        <div style="margin-top:8px">
+          <label class="fld" for="lotoPaste">O pega 6 números (1–41) separados por espacio/coma:</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="lotoPaste" placeholder="Ej: 5 10 15 19 23 36">
+            <button class="btn sm secondary" onclick="loadLotoFromText()">Cargar</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="lotoOrigCard">
+          <h3>Medidor de Originalidad (Anti-reparto)</h3>
+          <p class="muted" style="margin:0">Selecciona 6 números del 1 al 41 para revisar si hay fechas (1–31), secuencias o patrones comunes.</p>
+        </div>
+        <div class="card">
+          <h3>Guardar en "Mis Cartones Loto"</h3>
+          <p class="muted" style="margin-top:0">Guardados localmente en tu navegador. Se revisan solos contra el último sorteo oficial y todas sus variantes.</p>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="lotoCardName" placeholder="Nombre (ej: Mi jugada fija)">
+            <button class="btn ok" onclick="saveLotoCard()">💾 Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lotoResComprobar"></div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h3 style="margin:0">📁 Mis Cartones Loto</h3>
+        <span class="muted" id="lotoCardsSummary"></span>
+      </div>
+      <div id="lotoCardsList" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- LOTO TAB 2: SORTEOS & VARIANTES -->
+  <section id="loto-historial">
+    <div id="lotoLatestVariants"></div>
+    <div class="card">
+      <h3>Historial oficial de Loto Chile</h3>
+      <p class="muted" style="margin-top:0">Fuente: Polla Chilena de Beneficencia (<a href="https://www.polla.cl/" target="_blank" rel="noopener">polla.cl</a>). Últimos <span id="lotoTotalLabel">0</span> sorteos sincronizados automáticamente.</p>
+      <div class="row2" style="margin:8px 0">
+        <div>
+          <label class="fld" for="lotoBuscar">Buscar por Nº de sorteo o fecha</label>
+          <input type="text" id="lotoBuscar" placeholder="Ej: 5519 o 2026-12" oninput="resetAndRenderLotoHist()">
+        </div>
+        <div>
+          <label class="fld" for="lotoFilterNum">Filtrar sorteos que contengan el número (1–41)</label>
+          <input type="number" id="lotoFilterNum" min="1" max="41" placeholder="Ej: 19" oninput="resetAndRenderLotoHist()">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tLotoHist">
+          <thead><tr><th>Sorteo</th><th>Fecha</th><th>Números (6)</th><th>Comodín</th><th>Suma</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button class="btn secondary" id="btnLotoMore" onclick="moreLotoRows()">Mostrar 60 más</button>
+    </div>
+  </section>
+
+  <!-- LOTO TAB 3: GENERADOR -->
+  <section id="loto-combinar">
+    <div class="card">
+      <h3>Generador de combinaciones Loto (6 de 41)</h3>
+      <p class="muted" style="margin-top:0">Todas las combinaciones valen exactamente lo mismo: <b>1 entre 4.496.388</b>. El modo <b>Anti-Cliché</b> evita cumpleaños (1–31), secuencias y rangos cortos para reducir el riesgo de compartir el pozo.</p>
+      <div class="btn-group">
+        <button class="btn purple" onclick="genLoto('anticliche')">✨ Anti-Cliché (recomendado)</button>
+        <button class="btn sky" onclick="genLoto('aleatoria')">🎲 Aleatoria pura</button>
+        <button class="btn secondary" onclick="genLoto('balanceada')">⚖️ Balanceada</button>
+        <button class="btn secondary" onclick="genLoto('frecuente')">🔥 Más frecuentes</button>
+        <button class="btn secondary" onclick="genLoto('tardia')">⏳ Más atrasados</button>
+      </div>
+      <div id="lotoCombos"></div>
+    </div>
+  </section>
+
+  <!-- LOTO TAB 4: ESTADÍSTICAS -->
+  <section id="loto-stats">
+    <div class="card" id="lotoStatsBox">
+      <h3>📊 Estadísticas del Loto</h3>
+      <p class="muted">Cargando datos...</p>
+    </div>
+  </section>
+</main>
+</div>
 
 <footer>
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:2px dashed var(--border)">
@@ -699,8 +877,8 @@
       <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="alexzamorav" data-color="#FFDD00" data-emoji=""  data-font="Cookie" data-text="Regálame un cafecito" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
     </div>
   </div>
-  <p style="margin:0 0 6px"><b>Aviso legal y del autor:</b> Proyecto personal, educativo y sin fines de lucro creado solo por entretenimiento y aprendizaje; el autor no practica ni promueve juegos de azar ni tiene vínculo alguno con sus operadores. Todas las marcas y juegos mencionados (<i>Kino</i> y sus variantes) son propiedad registrada de <b>Lotería de Concepción</b> (Ley N° 19.039) y se citan solo con fines informativos. Esta web no vende boletos, no intermedia apuestas ni garantiza resultados; verifica siempre en <a href="https://www.loteria.cl/juegos/kino/" target="_blank" rel="noopener">loteria.cl</a> o agencias oficiales.</p>
-  <p style="margin:0 0 6px"><b>Privacidad y buena onda:</b> No recopilamos ni rastreamos ningún dato personal (tus cartones se guardan solo en tu navegador). Y si algún día te ganas el Kino con una sugerencia de aquí, <b>¡haz una generosa donación a la Teletón! ❤️</b></p>
+  <p style="margin:0 0 6px"><b>Aviso legal y del autor:</b> Proyecto personal, educativo y sin fines de lucro creado solo por entretenimiento y aprendizaje; el autor no practica ni promueve juegos de azar ni tiene vínculo alguno con sus operadores. <i>Kino</i> y sus variantes son marcas de <b>Lotería de Concepción</b> (<a href="https://www.loteria.cl/juegos/kino/" target="_blank" rel="noopener">loteria.cl</a>); <i>Loto</i> y sus variantes son marcas de <b>Polla Chilena de Beneficencia</b> (<a href="https://www.polla.cl/" target="_blank" rel="noopener">polla.cl</a>), citadas solo con fines informativos (Ley N° 19.039).</p>
+  <p style="margin:0 0 6px"><b>Privacidad y buena onda:</b> No recopilamos ni rastreamos ningún dato personal (tus cartones se guardan solo en tu navegador). Y si algún día te ganas el Kino o el Loto con una sugerencia de aquí, <b>¡haz una generosa donación a la Teletón! ❤️</b></p>
   <p style="margin:0"><b>Juego responsable (+18 en Chile):</b> El azar no tiene memoria y conlleva riesgo financiero real. Si el juego te causa problemas, pide ayuda gratuita en Chile al <b>800 200 818</b>.</p>
 </footer>
 
@@ -711,8 +889,19 @@ const RAW = __DATA__;
 const LATEST = __LATEST__ || {};
 const PICKS_LOG = __PICKS__ || [];
 const DRAWS = RAW.map(d => ({ sorteo: d[0], fecha: d[1], numbers: d[2] })); // newest first
+
+const LOTO_RAW = __LOTO_DATA__;
+const LOTO_LATEST = __LOTO_LATEST__ || {};
+const LOTO_DRAWS = LOTO_RAW.map(d => ({ sorteo: d[0], fecha: d[1], numbers: d[2], comodin: d[3] }));
+
 const STORAGE_CARDS = 'kina_my_cards_v2';
+const STORAGE_LOTO_CARDS = 'kina_loto_cards_v1';
+const STORAGE_GAME = 'kina_active_game_v1';
 const STORAGE_THEME = 'kina_theme_v2';
+
+let activeGame = 'kino';
+let lotoSelected = new Set();
+let LOTO_HROWS = 60;
 
 // Probabilidades hipergeométricas exactas C(14,k)*C(11,14-k) / C(25,14)
 const TOTAL_COMBOS = 4457400;
@@ -1585,6 +1774,478 @@ function renderDuelo() {
     </div>`;
 }
 
+// --- Game Switcher (Kino <-> Loto) ---
+function switchGame(game, skipSave) {
+  activeGame = game === 'loto' ? 'loto' : 'kino';
+  const isLoto = activeGame === 'loto';
+  document.getElementById('wrapKino').style.display = isLoto ? 'none' : '';
+  document.getElementById('wrapLoto').style.display = isLoto ? '' : 'none';
+  document.getElementById('gbtnKino').classList.toggle('active', !isLoto);
+  document.getElementById('gbtnLoto').classList.toggle('active', isLoto);
+  document.querySelector('header').classList.toggle('mode-loto', isLoto);
+  document.getElementById('brandBadge').textContent = isLoto ? '6' : '14';
+  if (!skipSave) localStorage.setItem(STORAGE_GAME, activeGame);
+  if (isLoto) renderLotoHero();
+  else renderHero();
+}
+
+// --- LOTO MODULE (6 de 41 + Comodín) ---
+function lotoBandCls(n) {
+  if (n <= 8) return 'c1';
+  if (n <= 16) return 'c2';
+  if (n <= 24) return 'c3';
+  if (n <= 32) return 'c4';
+  return 'c5';
+}
+
+function showLoto(id) {
+  document.querySelectorAll('#mainLoto > section').forEach(s => s.classList.toggle('active', s.id === id));
+  document.querySelectorAll('#wrapLoto .tab').forEach(t => t.classList.toggle('active', t.dataset.ltab === id));
+  if (id === 'loto-historial') renderLotoHist();
+  if (id === 'loto-stats') renderLotoStats();
+}
+
+function renderLotoHero() {
+  const last = LOTO_DRAWS[0];
+  if (!last) {
+    document.getElementById('heroLatest').innerHTML = '<div class="hero-meta">Sin datos de Loto cargados aún.</div>';
+    return;
+  }
+  const pozo = LOTO_LATEST.pozoTotal || '';
+  const prox = LOTO_LATEST.fechaProximoSorteo || '';
+  document.getElementById('heroLatest').innerHTML = `
+    <div>
+      <div class="hero-meta">Último Loto oficial <strong>#${last.sorteo}</strong> · ${fmtDate(last.fecha)}</div>
+      <div class="hero-balls" style="margin-top:6px">
+        ${last.numbers.map(n => `<span class="ball sm ${lotoBandCls(n)}">${n}</span>`).join('')}
+        <span class="muted" style="align-self:center;margin:0 4px;font-weight:900">+</span>
+        <span class="ball sm comodin-ball" title="Comodín">${last.comodin}</span>
+      </div>
+    </div>
+    ${pozo ? `<div class="hero-pozo">Pozo acumulado<b>${pozo}</b>${prox ? `Próx: ${prox}` : ''}</div>` : ''}
+  `;
+}
+
+function analyzeLotoOrig(nums) {
+  let score = 100;
+  const notes = [];
+  const low31 = nums.filter(n => n <= 31).length;
+  if (low31 === 6) { score -= 18; notes.push('Todos ≤ 31 (rango cumpleaños)'); }
+  else if (low31 === 5) { score -= 8; notes.push('5 de 6 en rango cumpleaños (1–31)'); }
+
+  let maxRun = 1, cur = 1;
+  for (let i = 1; i < nums.length; i++) {
+    if (nums[i] === nums[i - 1] + 1) { cur++; maxRun = Math.max(maxRun, cur); }
+    else cur = 1;
+  }
+  if (maxRun >= 4) { score -= 32; notes.push(`Secuencia de ${maxRun} consecutivos`); }
+  else if (maxRun === 3) { score -= 15; notes.push('3 números consecutivos'); }
+
+  const span = nums[nums.length - 1] - nums[0];
+  if (span <= 14) { score -= 22; notes.push(`Rango muy estrecho (${nums[0]}–${nums[nums.length - 1]})`); }
+
+  const evens = nums.filter(n => n % 2 === 0).length;
+  if (evens === 0 || evens === 6) { score -= 10; notes.push(evens === 0 ? 'Solo impares' : 'Solo pares'); }
+
+  const diffs = [];
+  for (let i = 1; i < nums.length; i++) diffs.push(nums[i] - nums[i - 1]);
+  if (diffs.every(d => d === diffs[0])) { score -= 30; notes.push(`Progresión aritmética (+${diffs[0]})`); }
+
+  score = Math.max(0, Math.min(100, score));
+  let label = 'Muy original', color = '#16a34a', pillCls = 'ok';
+  if (score < 45) { label = 'Muy cliché'; color = '#dc2626'; pillCls = 'bad'; }
+  else if (score < 70) { label = 'Algo cliché'; color = '#d97706'; pillCls = 'warn'; }
+  else if (score < 85) { label = 'Buena'; color = '#2563eb'; pillCls = ''; }
+  return { score, label, color, pillCls, notes };
+}
+
+function makeLotoCombo(mode) {
+  const pool = Array.from({ length: 41 }, (_, i) => i + 1);
+  const rand6 = () => {
+    const a = [...pool];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a.slice(0, 6).sort((x, y) => x - y);
+  };
+  const weighted6 = (weights) => {
+    const chosen = new Set();
+    const total = pool.reduce((s, n) => s + weights[n], 0);
+    while (chosen.size < 6) {
+      let r = Math.random() * total, acc = 0;
+      for (const n of pool) {
+        acc += weights[n];
+        if (acc >= r) { chosen.add(n); break; }
+      }
+    }
+    return [...chosen].sort((a, b) => a - b);
+  };
+  if (mode === 'anticliche') {
+    let best = rand6(), bestS = -1;
+    for (let i = 0; i < 120; i++) {
+      const c = rand6();
+      const s = analyzeLotoOrig(c).score;
+      if (s > bestS) { best = c; bestS = s; }
+      if (s >= 96) break;
+    }
+    return best;
+  }
+  if (mode === 'balanceada') {
+    for (let i = 0; i < 150; i++) {
+      const c = rand6();
+      const ev = c.filter(n => n % 2 === 0).length;
+      const lo = c.filter(n => n <= 20).length;
+      if (ev >= 2 && ev <= 4 && lo >= 2 && lo <= 4) return c;
+    }
+    return rand6();
+  }
+  if (mode === 'frecuente' && LOTO_DRAWS.length) {
+    const freq = {}; pool.forEach(n => freq[n] = 1);
+    LOTO_DRAWS.forEach(d => d.numbers.forEach(n => freq[n]++));
+    const w = {}; pool.forEach(n => w[n] = Math.pow(freq[n], 1.6));
+    return weighted6(w);
+  }
+  if (mode === 'tardia' && LOTO_DRAWS.length) {
+    const lastSeen = {}; pool.forEach(n => lastSeen[n] = -1);
+    LOTO_DRAWS.forEach((d, idx) => d.numbers.forEach(n => { if (lastSeen[n] === -1) lastSeen[n] = idx; }));
+    const w = {}; pool.forEach(n => w[n] = 1 + Math.max(0, lastSeen[n]));
+    return weighted6(w);
+  }
+  return rand6();
+}
+
+function buildLotoGrid() {
+  const grid = document.getElementById('lotoGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (let i = 1; i <= 41; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'l-cell';
+    btn.dataset.n = i;
+    btn.textContent = i;
+    btn.onclick = () => toggleLotoNum(i);
+    grid.appendChild(btn);
+  }
+}
+
+function toggleLotoNum(n) {
+  if (lotoSelected.has(n)) lotoSelected.delete(n);
+  else {
+    if (lotoSelected.size >= 6) { toast('Ya tienes 6 números seleccionados'); return; }
+    lotoSelected.add(n);
+  }
+  syncLotoUI();
+}
+function setLotoNums(arr) {
+  lotoSelected = new Set(arr.filter(n => n >= 1 && n <= 41).slice(0, 6));
+  syncLotoUI();
+}
+function clearLoto() { lotoSelected.clear(); syncLotoUI(); }
+function fillLoto(mode) { setLotoNums(makeLotoCombo(mode === 'anti' ? 'anticliche' : 'aleatoria')); }
+function loadLotoFromText() {
+  const raw = document.getElementById('lotoPaste').value.split(/[\s,;\-]+/).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 41);
+  const uniq = [...new Set(raw)].slice(0, 6);
+  if (!uniq.length) { toast('No encontré números válidos (1–41)'); return; }
+  setLotoNums(uniq);
+  toast(`Cargados ${uniq.length} números en Loto`);
+}
+function copyLotoTicket() {
+  const arr = [...lotoSelected].sort((a, b) => a - b);
+  if (!arr.length) { toast('Selecciona números primero'); return; }
+  const txt = `Mi jugada Loto (${arr.length}): ${arr.join(' - ')}`;
+  navigator.clipboard?.writeText(txt).then(() => toast('Jugada Loto copiada')).catch(() => toast(txt));
+}
+function shareLotoLink() {
+  const arr = [...lotoSelected].sort((a, b) => a - b);
+  if (arr.length !== 6) { toast('Marca 6 números para compartir'); return; }
+  const url = `${location.origin}${location.pathname}#lj=${arr.join('-')}`;
+  navigator.clipboard?.writeText(url).then(() => toast('Link Loto copiado')).catch(() => { location.hash = `lj=${arr.join('-')}`; toast('Link actualizado'); });
+}
+
+function lotoTierName(hits, hasComodin) {
+  if (hits === 6) return 'Loto (6 aciertos) 🎉';
+  if (hits === 5 && hasComodin) return 'Súper Quina (5+C) 🎉';
+  if (hits === 5) return 'Quina (5) 🎉';
+  if (hits === 4 && hasComodin) return 'Súper Cuaterna (4+C) 🎉';
+  if (hits === 4) return 'Cuaterna (4)';
+  if (hits === 3 && hasComodin) return 'Súper Terna (3+C)';
+  if (hits === 3) return 'Terna (3)';
+  if (hits === 2 && hasComodin) return 'Súper Dupla (2+C)';
+  return null;
+}
+
+function syncLotoUI() {
+  const last = LOTO_DRAWS[0];
+  const lastSet = new Set(last?.numbers || []);
+  const com = last?.comodin;
+  const arr = [...lotoSelected].sort((a, b) => a - b);
+
+  const cnt = document.getElementById('lotoCount');
+  cnt.textContent = `${arr.length} / 6`;
+  cnt.className = 'pill ' + (arr.length === 6 ? 'ok' : '');
+
+  document.querySelectorAll('#lotoGrid .l-cell').forEach(el => {
+    const n = parseInt(el.dataset.n, 10);
+    const isSel = lotoSelected.has(n);
+    el.classList.toggle('sel', isSel);
+    el.classList.toggle('hit', isSel && lastSet.has(n));
+    el.classList.toggle('comodin', isSel && n === com);
+  });
+
+  // Originalidad
+  const oBox = document.getElementById('lotoOrigCard');
+  if (arr.length < 6) {
+    oBox.innerHTML = `<h3>Medidor de Originalidad (Anti-reparto)</h3><p class="muted" style="margin:0">Te faltan <b>${6 - arr.length}</b> número(s) para evaluar tu jugada de Loto.</p>`;
+  } else {
+    const orig = analyzeLotoOrig(arr);
+    oBox.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Originalidad (Anti-reparto)</h3>
+        <span class="pill ${orig.pillCls}">${orig.score}/100 · ${orig.label}</span>
+      </div>
+      <div class="meter"><div style="width:${orig.score}%;background:${orig.color}"></div></div>
+      <p class="muted" style="margin:4px 0 0">${orig.notes.length ? 'Patrones: ' + orig.notes.join(' · ') + '.' : 'Sin sesgo a cumpleaños, secuencias ni rangos estrechos.'}</p>
+    `;
+  }
+
+  // Resultado + variantes + backtest
+  const res = document.getElementById('lotoResComprobar');
+  if (!arr.length || !last) { res.innerHTML = ''; return; }
+  const hitsLast = arr.filter(n => lastSet.has(n)).length;
+  const hitCom = arr.includes(com);
+  const tier = lotoTierName(hitsLast, hitCom);
+
+  let varHtml = '';
+  if (Array.isArray(LOTO_LATEST.variantes) && LOTO_LATEST.variantes.length) {
+    const rows = LOTO_LATEST.variantes.map(v => {
+      const s = new Set(v.nums);
+      const h = arr.filter(n => s.has(n)).length;
+      const cHit = v.comodin && arr.includes(v.comodin);
+      const label = v.key === 'loto'
+        ? `${h} aciertos${cHit ? ' + Comodín' : ''}`
+        : `${h} / 6`;
+      const cls = (v.key === 'loto' && lotoTierName(h, cHit)) || h === 6 ? 'ok' : '';
+      return `<tr><td><b>${v.name}</b></td><td><span class="pill ${cls}">${label}</span></td></tr>`;
+    }).join('');
+    varHtml = `<div class="card-sub"><b>Contra todas las variantes del sorteo #${LOTO_LATEST.sorteo} (${fmtDate(LOTO_LATEST.fecha)}):</b><table style="margin-top:6px"><tbody>${rows}</tbody></table></div>`;
+  }
+
+  // Backtesting en los sorteos guardados
+  let maxH = 0, bestD = null, prizeCount = 0;
+  for (const d of LOTO_DRAWS) {
+    const h = arr.filter(n => d.numbers.includes(n)).length;
+    const hc = arr.includes(d.comodin);
+    if (lotoTierName(h, hc)) prizeCount++;
+    if (h > maxH) { maxH = h; bestD = d; }
+  }
+
+  res.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <h3 style="margin:0">Resultado de tu jugada (${arr.length}/6)</h3>
+        <span class="pill ${tier ? 'ok' : ''}">${tier || `Último #${last.sorteo}: ${hitsLast} aciertos${hitCom ? ' + Comodín' : ''}`}</span>
+      </div>
+      <div style="margin:8px 0">
+        ${arr.map(n => `<span class="ball ${lotoBandCls(n)} ${lastSet.has(n) ? 'hit' : (n === com ? 'comodin-ball' : '')}">${n}</span>`).join('')}
+      </div>
+      ${varHtml}
+      <div class="card-sub">
+        <b>Backtesting en los ${LOTO_DRAWS.length} sorteos recientes de Loto:</b>
+        <div class="row2" style="margin-top:8px">
+          <div class="kpi"><div class="lbl">Máximo de aciertos</div><div class="val">${maxH} / 6</div><div class="muted">${bestD ? `Sorteo #${bestD.sorteo} (${fmtDate(bestD.fecha)})` : ''}</div></div>
+          <div class="kpi"><div class="lbl">Veces con premio (2+C a 6)</div><div class="val">${prizeCount}</div><div class="muted">En ${LOTO_DRAWS.length} sorteos</div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Mis Cartones Loto
+function loadLotoCards() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_LOTO_CARDS) || '[]'); }
+  catch { return []; }
+}
+function saveLotoCard() {
+  const arr = [...lotoSelected].sort((a, b) => a - b);
+  if (arr.length !== 6) { toast('Marca exactamente 6 números'); return; }
+  const inp = document.getElementById('lotoCardName');
+  const name = (inp.value || '').trim() || `Loto #${loadLotoCards().length + 1}`;
+  const list = loadLotoCards();
+  list.unshift({ id: Date.now(), name, nums: arr, created: new Date().toISOString().slice(0, 10) });
+  inp.value = '';
+  localStorage.setItem(STORAGE_LOTO_CARDS, JSON.stringify(list));
+  renderLotoCards();
+  toast(`Guardado "${name}"`);
+}
+function deleteLotoCard(id) {
+  localStorage.setItem(STORAGE_LOTO_CARDS, JSON.stringify(loadLotoCards().filter(c => c.id !== id)));
+  renderLotoCards();
+  toast('Cartón eliminado');
+}
+function renderLotoCards() {
+  const list = loadLotoCards();
+  const box = document.getElementById('lotoCardsList');
+  const sum = document.getElementById('lotoCardsSummary');
+  if (!box) return;
+  sum.textContent = list.length ? `${list.length} guardado(s)` : 'Aún no guardas jugadas';
+  if (!list.length) {
+    box.innerHTML = '<p class="muted" style="margin:0">Marca 6 números arriba y presiona <b>Guardar</b> para revisarlos rápido después de cada sorteo.</p>';
+    return;
+  }
+  const last = LOTO_DRAWS[0];
+  const lastSet = new Set(last?.numbers || []);
+  box.innerHTML = list.map(c => {
+    const h = c.nums.filter(n => lastSet.has(n)).length;
+    const hc = last && c.nums.includes(last.comodin);
+    const tier = lotoTierName(h, hc);
+    return `
+      <div class="card-sub">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+          <b>${escapeHtml(c.name)}</b>
+          <span class="pill ${tier ? 'ok' : ''}">${tier || `${h} aciertos${hc ? ' + Comodín' : ''}`}</span>
+        </div>
+        <div style="margin:6px 0">${c.nums.map(n => `<span class="ball sm ${lotoBandCls(n)} ${lastSet.has(n) ? 'hit' : (last && n === last.comodin ? 'comodin-ball' : '')}">${n}</span>`).join('')}</div>
+        <div class="btn-group" style="margin:6px 0 0">
+          <button class="btn sm sky" onclick='setLotoNums(${JSON.stringify(c.nums)});window.scrollTo({top:0,behavior:"smooth"})'>Cargar</button>
+          <button class="btn sm danger" onclick="deleteLotoCard(${c.id})">Eliminar</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderLotoLatestVariants() {
+  const box = document.getElementById('lotoLatestVariants');
+  if (!box || !LOTO_LATEST.sorteo) return;
+  const vars = (LOTO_LATEST.variantes || []).map(v => `
+    <div class="card-sub">
+      <b>${v.name}</b>
+      <div style="margin-top:6px">
+        ${v.nums.map(n => `<span class="ball sm ${lotoBandCls(n)}">${n}</span>`).join('')}
+        ${v.comodin ? `<span class="muted" style="margin:0 4px;font-weight:900">+</span><span class="ball sm comodin-ball" title="Comodín">${v.comodin}</span>` : ''}
+      </div>
+    </div>`).join('');
+
+  const jubs = (LOTO_LATEST.jubilazos || []).length
+    ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">Ver ${LOTO_LATEST.jubilazos.length} Jubilazos del sorteo #${LOTO_LATEST.sorteo}</summary><div class="row2" style="margin-top:8px">${LOTO_LATEST.jubilazos.map(j => `<div class="card-sub"><b>${j.name}</b> ${j.monto ? `<span class="pill warn">${j.monto}/mes</span>` : ''}<div style="margin-top:5px">${j.nums.map(n => `<span class="ball sm ${lotoBandCls(n)}">${n}</span>`).join('')}</div></div>`).join('')}</div></details>`
+    : '';
+
+  const cats = (LOTO_LATEST.categorias || []).map(c => `
+    <tr><td><b>${c.nombre}</b></td><td>${c.ganadores}</td><td>${c.premioIndividual}</td><td>${c.pozo}</td></tr>
+  `).join('');
+
+  box.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <h3 style="margin:0">Último sorteo oficial #${LOTO_LATEST.sorteo} (${fmtDate(LOTO_LATEST.fecha)})</h3>
+        ${LOTO_LATEST.fechaProximoSorteo ? `<span class="pill warn">Próximo: ${LOTO_LATEST.fechaProximoSorteo}</span>` : ''}
+      </div>
+      <div class="row2" style="margin-top:8px">${vars}</div>
+      ${jubs}
+      <div class="table-wrap" style="margin-top:12px">
+        <table><thead><tr><th>Categoría</th><th>Ganadores</th><th>Premio c/u</th><th>Pozo</th></tr></thead><tbody>${cats}</tbody></table>
+      </div>
+    </div>`;
+}
+
+function resetAndRenderLotoHist() { LOTO_HROWS = 60; renderLotoHist(); }
+function moreLotoRows() { LOTO_HROWS += 60; renderLotoHist(); }
+function renderLotoHist() {
+  const lbl = document.getElementById('lotoTotalLabel');
+  if (lbl) lbl.textContent = LOTO_DRAWS.length;
+  const q = (document.getElementById('lotoBuscar')?.value || '').trim().toLowerCase();
+  const fnum = parseInt(document.getElementById('lotoFilterNum')?.value || '', 10);
+  const filtered = LOTO_DRAWS.filter(d => {
+    if (q && !String(d.sorteo).includes(q) && !d.fecha.includes(q) && !fmtDate(d.fecha).includes(q)) return false;
+    if (fnum >= 1 && fnum <= 41 && !d.numbers.includes(fnum) && d.comodin !== fnum) return false;
+    return true;
+  });
+  const tb = document.querySelector('#tLotoHist tbody');
+  if (!tb) return;
+  tb.innerHTML = filtered.slice(0, LOTO_HROWS).map(d => {
+    const sum = d.numbers.reduce((a, b) => a + b, 0);
+    return `<tr>
+      <td><b>#${d.sorteo}</b></td>
+      <td>${fmtDate(d.fecha)}</td>
+      <td>${d.numbers.map(n => `<span class="ball sm ${lotoBandCls(n)}">${n}</span>`).join('')}</td>
+      <td><span class="ball sm comodin-ball">${d.comodin}</span></td>
+      <td>${sum}</td>
+    </tr>`;
+  }).join('');
+  const btn = document.getElementById('btnLotoMore');
+  if (btn) btn.style.display = filtered.length > LOTO_HROWS ? '' : 'none';
+}
+
+function genLoto(mode) {
+  const box = document.getElementById('lotoCombos');
+  const labels = {
+    anticliche: '✨ Anti-Cliché',
+    aleatoria: '🎲 Aleatoria pura',
+    balanceada: '⚖️ Balanceada',
+    frecuente: '🔥 Más frecuentes',
+    tardia: '⏳ Más atrasados',
+  };
+  let html = '';
+  for (let i = 0; i < 4; i++) {
+    const c = makeLotoCombo(mode);
+    const o = analyzeLotoOrig(c);
+    html += `
+      <div class="card-sub">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+          <b>${labels[mode] || mode} #${i + 1}</b>
+          <span class="pill ${o.pillCls}">Originalidad ${o.score}/100</span>
+        </div>
+        <div style="margin:6px 0">${c.map(n => `<span class="ball ${lotoBandCls(n)}">${n}</span>`).join('')}</div>
+        <div class="btn-group" style="margin:6px 0 0">
+          <button class="btn sm sky" onclick='setLotoNums(${JSON.stringify(c)});showLoto("loto-comprobar");toast("Cargada en el cartón Loto")'>🎯 Usar en cartón</button>
+          <button class="btn sm secondary" onclick='navigator.clipboard?.writeText("${c.join(" - ")}").then(()=>toast("Copiada"))'>📋 Copiar</button>
+        </div>
+      </div>`;
+  }
+  box.innerHTML = html;
+}
+
+function renderLotoStats() {
+  const box = document.getElementById('lotoStatsBox');
+  if (!box || !LOTO_DRAWS.length) return;
+  const freq = new Array(42).fill(0);
+  const comFreq = new Array(42).fill(0);
+  const lastSeen = new Array(42).fill(-1);
+  let sumTotal = 0;
+
+  LOTO_DRAWS.forEach((d, idx) => {
+    sumTotal += d.numbers.reduce((a, b) => a + b, 0);
+    d.numbers.forEach(n => {
+      freq[n]++;
+      if (lastSeen[n] === -1) lastSeen[n] = idx;
+    });
+    if (d.comodin >= 1 && d.comodin <= 41) comFreq[d.comodin]++;
+  });
+
+  const avgSum = sumTotal / LOTO_DRAWS.length;
+  const items = Array.from({ length: 41 }, (_, i) => ({ n: i + 1, f: freq[i + 1], gap: lastSeen[i + 1] === -1 ? LOTO_DRAWS.length : lastSeen[i + 1], c: comFreq[i + 1] }));
+  const sortedByF = [...items].sort((a, b) => b.f - a.f);
+  const hotSet = new Set(sortedByF.slice(0, 6).map(x => x.n));
+  const coldSet = new Set(sortedByF.slice(-6).map(x => x.n));
+  const topGap = [...items].sort((a, b) => b.gap - a.gap).slice(0, 6);
+
+  box.innerHTML = `
+    <h3>📊 Estadísticas Loto (${LOTO_DRAWS.length} sorteos oficiales)</h3>
+    <div class="row4" style="margin:10px 0">
+      <div class="kpi"><div class="lbl">Probabilidad exacta</div><div class="val">1 / 4,5M</div><div class="muted">1 en 4.496.388</div></div>
+      <div class="kpi"><div class="lbl">Suma media teórica</div><div class="val">126,0</div><div class="muted">6 × 21</div></div>
+      <div class="kpi"><div class="lbl">Suma media real</div><div class="val">${avgSum.toFixed(1)}</div><div class="muted">Muestra reciente</div></div>
+      <div class="kpi"><div class="lbl">Más atrasado</div><div class="val">#${topGap[0].n}</div><div class="muted">${topGap[0].gap} sorteos sin salir</div></div>
+    </div>
+    <h4 style="margin:12px 0 4px">Frecuencia por número (1–41) · <span style="color:var(--coral)">Calientes</span> / <span style="color:var(--sky)">Fríos</span></h4>
+    <div class="num-grid">
+      ${items.map(x => `<div class="cell ${hotSet.has(x.n) ? 'hot' : (coldSet.has(x.n) ? 'cold' : '')}"><div class="n">#${x.n}</div><div class="v">${x.f}</div><div class="muted" style="font-size:10px">${x.gap} atr.</div></div>`).join('')}
+    </div>
+    <p class="muted" style="margin:8px 0 0">Recuerda: los números "calientes" o "atrasados" no tienen memoria. La tómbola es independiente en cada sorteo (martes, jueves y domingo).</p>
+  `;
+}
+
 // --- Boot ---
 (function init() {
   const savedTheme = localStorage.getItem(STORAGE_THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -1596,13 +2257,29 @@ function renderDuelo() {
   renderProbTable();
   renderDuelo();
 
-  // Cargar jugada desde URL hash (#j=1-2-...)
-  const m = location.hash.match(/j=([\d\-]+)/);
-  if (m) {
-    const nums = m[1].split('-').map(Number).filter(n => n >= 1 && n <= 25);
+  // Boot Loto
+  buildLotoGrid();
+  renderLotoLatestVariants();
+  renderLotoCards();
+  syncLotoUI();
+
+  // Cargar jugada desde URL hash (#j=..., #lj=..., #loto)
+  const mlj = location.hash.match(/lj=([\d\-]+)/);
+  const mj = location.hash.match(/(?:^|#)j=([\d\-]+)/);
+  if (mlj) {
+    const nums = mlj[1].split('-').map(Number).filter(n => n >= 1 && n <= 41);
+    if (nums.length) setLotoNums(nums);
+    switchGame('loto', true);
+  } else if (location.hash === '#loto') {
+    switchGame('loto', true);
+  } else if (mj) {
+    const nums = mj[1].split('-').map(Number).filter(n => n >= 1 && n <= 25);
     if (nums.length) setTicketNums(nums);
+    switchGame('kino', true);
   } else {
     syncTicketUI();
+    const savedGame = localStorage.getItem(STORAGE_GAME) || 'kino';
+    switchGame(savedGame, true);
   }
 
   // Registrar Service Worker (PWA)
