@@ -1,62 +1,62 @@
 {
-  "sorteo": 5523,
-  "fecha": "2026-12-29",
-  "fechaProximoSorteo": "31/12/2026",
-  "pozoTotal": "$2.345.372.622",
+  "sorteo": 5524,
+  "fecha": "2026-12-31",
+  "fechaProximoSorteo": "03/01/2027",
+  "pozoTotal": "$2.449.565.524",
   "categorias": [
     {
       "code": 1,
       "nombre": "Loto (6 aciertos)",
       "ganadores": "0",
       "premioIndividual": "-",
-      "pozo": "-"
+      "pozo": "$76.342.862"
     },
     {
       "code": 2,
       "nombre": "Súper Quina (5 + comodín)",
-      "ganadores": "1",
-      "premioIndividual": "$35.664.680",
-      "pozo": "$32.925.619"
+      "ganadores": "0",
+      "premioIndividual": "-",
+      "pozo": "-"
     },
     {
       "code": 3,
       "nombre": "Quina (5 aciertos)",
-      "ganadores": "14",
-      "premioIndividual": "$145.610",
+      "ganadores": "8",
+      "premioIndividual": "$312.670",
       "pozo": "-"
     },
     {
       "code": 4,
       "nombre": "Súper Cuaterna (4 + comodín)",
-      "ganadores": "32",
-      "premioIndividual": "$63.710",
+      "ganadores": "12",
+      "premioIndividual": "$208.450",
       "pozo": "-"
     },
     {
       "code": 5,
       "nombre": "Cuaterna (4 aciertos)",
-      "ganadores": "479",
-      "premioIndividual": "$4.260",
+      "ganadores": "413",
+      "premioIndividual": "$6.060",
       "pozo": "-"
     },
     {
       "code": 6,
       "nombre": "Súper Terna (3 + comodín)",
-      "ganadores": "547",
-      "premioIndividual": "$3.730",
+      "ganadores": "441",
+      "premioIndividual": "$5.670",
       "pozo": "-"
     },
     {
       "code": 7,
       "nombre": "Terna (3 aciertos)",
-      "ganadores": "6026",
-      "premioIndividual": "$1.060",
+      "ganadores": "6414",
+      "premioIndividual": "$1.230",
       "pozo": "-"
     },
     {
       "code": 8,
       "nombre": "Súper Dupla (2 + comodín)",
-      "ganadores": "4314",
+      "ganadores": "3705",
       "premioIndividual": "$1.000",
       "pozo": "-"
     },
@@ -65,21 +65,21 @@
       "nombre": "Recargado (6 aciertos)",
       "ganadores": "0",
       "premioIndividual": "-",
-      "pozo": "$857.639.447"
+      "pozo": "$889.253.486"
     },
     {
       "code": 11,
       "nombre": "Revancha (6 aciertos)",
       "ganadores": "0",
       "premioIndividual": "-",
-      "pozo": "$1.223.639.566"
+      "pozo": "$1.241.547.915"
     },
     {
       "code": 12,
       "nombre": "Desquite (6 aciertos)",
       "ganadores": "0",
       "premioIndividual": "-",
-      "pozo": "$231.167.990"
+      "pozo": "$242.421.261"
     }
   ],
   "variantes": [
@@ -87,24 +87,24 @@
       "key": "loto",
       "name": "Loto Clásico",
       "nums": [
-        4,
-        11,
         22,
-        29,
-        34,
-        38
+        27,
+        33,
+        36,
+        37,
+        41
       ],
-      "comodin": 16
+      "comodin": 34
     },
     {
       "key": "recargado",
       "name": "Recargado",
       "nums": [
-        4,
         11,
-        18,
-        24,
-        29,
+        13,
+        15,
+        22,
+        33,
         34
       ]
     },
@@ -112,24 +112,24 @@
       "key": "revancha",
       "name": "Revancha",
       "nums": [
+        1,
         4,
-        6,
-        12,
+        10,
         20,
-        28,
-        29
+        23,
+        32
       ]
     },
     {
       "key": "desquite",
       "name": "Desquite",
       "nums": [
-        10,
-        12,
-        21,
-        26,
-        36,
-        38
+        1,
+        9,
+        18,
+        30,
+        31,
+        39
       ]
     }
   ],
@@ -137,96 +137,96 @@
     {
       "name": "Jubilazo 1",
       "nums": [
-        11,
-        13,
-        14,
+        2,
+        7,
         15,
-        17,
-        21
+        23,
+        32,
+        34
       ],
       "monto": "$1.000.000"
     },
     {
       "name": "Jubilazo 2",
       "nums": [
-        2,
-        5,
-        14,
+        4,
+        8,
+        17,
         21,
-        31,
-        40
+        23,
+        41
       ],
       "monto": "$1.000.000"
     },
     {
       "name": "Jubilazo 3",
       "nums": [
-        13,
-        16,
-        22,
-        31,
-        33,
-        40
+        5,
+        6,
+        9,
+        11,
+        12,
+        17
       ],
       "monto": "$500.000"
     },
     {
       "name": "Jubilazo 4",
       "nums": [
-        3,
-        13,
-        26,
-        27,
-        33,
-        41
+        7,
+        10,
+        16,
+        23,
+        25,
+        32
       ],
       "monto": "$500.000"
     },
     {
       "name": "Jubilazo 5",
       "nums": [
-        6,
-        10,
-        12,
-        16,
-        23,
-        38
+        1,
+        4,
+        26,
+        29,
+        38,
+        40
       ],
       "monto": "$1.000.000"
     },
     {
       "name": "Jubilazo 6",
       "nums": [
-        1,
-        7,
-        13,
-        14,
+        6,
+        21,
         24,
-        25
+        33,
+        35,
+        38
       ],
       "monto": "$1.000.000"
     },
     {
       "name": "Jubilazo 7",
       "nums": [
-        3,
-        9,
         11,
-        20,
+        17,
+        22,
         36,
-        37
+        37,
+        41
       ],
       "monto": "$500.000"
     },
     {
       "name": "Jubilazo 8",
       "nums": [
-        5,
+        4,
         8,
-        31,
-        32,
-        35,
-        41
+        10,
+        27,
+        30,
+        32
       ],
       "monto": "$1.000.000"
     },
@@ -234,23 +234,23 @@
       "name": "Jubilazo 9",
       "nums": [
         5,
-        6,
-        8,
-        16,
+        12,
         20,
-        41
+        25,
+        31,
+        37
       ],
       "monto": "$1.000.000"
     },
     {
       "name": "Jubilazo 10",
       "nums": [
-        7,
+        13,
         19,
-        35,
-        39,
-        40,
-        41
+        20,
+        24,
+        29,
+        40
       ],
       "monto": "$500.000"
     }
